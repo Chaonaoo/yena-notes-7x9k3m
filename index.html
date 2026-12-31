@@ -25,6 +25,8 @@ h1 .en{color:var(--coral)}
 .card .n{position:absolute;right:16px;top:16px;font-size:.74rem;color:#fff;background:var(--c,var(--coral));border-radius:999px;padding:2px 10px}
 [data-c=a]{--c:#d95d3f}
 [data-c=b]{--c:#4a7fa5}
+[data-c=c]{--c:#b08a2e}
+[data-c=d]{--c:#5c9e63}
 footer{position:relative;z-index:1;max-width:760px;margin:30px auto 0;padding:16px 20px 40px;border-top:1px solid var(--line);font-size:.75rem;color:var(--sub)}
 </style>
 </head>
@@ -46,16 +48,29 @@ footer{position:relative;z-index:1;max-width:760px;margin:30px auto 0;padding:16
     <div class="d">《LOVE CATCHER》2026.03.11 · 复古电音 · 心动攻防 · 核心语法：-어 봐 试试 ／ 눈치채다 ／ -라구 撒娇引用 ／ 해요体敬语</div>
   </a>
 
+  <a class="card" href="SMILEY.html" data-c="c">
+    <span class="n">25 句</span>
+    <div class="t">😊 <span class="kr">스마일리</span>｜SMILEY（feat. BIBI）</div>
+    <div class="d">《ˣ‿ˣ (SMiLEY)》2022.01.17 · 出道主打 · 核心语法：-지 마 禁止 ／ -(으)ㄹ 때 时候 ／ -고 있다 进行 ／ -ㅁ名词化</div>
+  </a>
+
+  <a class="card" href="네모네모.html" data-c="d">
+    <span class="n">33 句</span>
+    <div class="t">🔷 <span class="kr">네모네모</span>｜NEMONEMO</div>
+    <div class="d">《네모네모》2024.09.30 · ZICO 作词 · 拟声拟态词专场 · 核心语法：-어 대다 ／ -던데 对照 ／ -(으)ㄴ대도 让步</div>
+  </a>
+
   <footer>
     <p>歌词版权归原作者及唱片公司所有，本站仅作个人韩语学习用途，未公开索引。</p>
-    <p>更新日志：2026-11-19 新增《Catch Catch》。</p>
+    <p>更新日志：2026-12-31 新增《SMILEY》《네모네모》。</p>
+    <p>2026-11-19 新增《Catch Catch》。</p>
   </footer>
 </main>
 <script>
 (function(){
   var wall=document.getElementById('wall');
   var items=[];
-  var glyphs=['🐣','🎯','🎤','🏹','🐥'];
+  var glyphs=['🐣','🎯','🎤','😊','🔷'];
   for(var i=0;i<26;i++){
     items.push([Math.round((i*17)%95),Math.round((i*29+7)%96),16+(i%3)*8,(i%2?0.07:0.09),(i*37)%40-20,glyphs[i%5]]);
   }
