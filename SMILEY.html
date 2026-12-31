@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMILEY · 歌词卡</title>
+<style>
+/* SECTION: base */
+*,*::before,*::after{box-sizing:border-box}
+:root{--paper:#faf5ec;--card:#fffdf8;--ink:#2c2a28;--sub:#6e6a64;--coral:#d95d3f;--coral-soft:#f3d9cf;--line:#e7dfd2;--star:#e8a800;--accent-bg:#fdf3e7;--zh:#7a7468}
+html{scroll-behavior:smooth;background:var(--paper)}
+body{margin:0;background:transparent;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;line-height:1.6}
+.kr{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+header,main,footer{position:relative;z-index:1}
+/* SECTION: wallpaper */
+#wall{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#wall span{position:absolute;user-select:none}
+/* SECTION: header */
+header{padding:26px 4px 6px}
+.backline{font-size:.82rem;margin:0 0 8px}
+.backline a{color:var(--coral);text-decoration:none}
+h1{margin:0;font-size:clamp(1.35rem,4.5vw,2rem);letter-spacing:.5px}
+h1 .en{color:var(--coral)}
+.meta{margin:10px 0 0;color:var(--sub);font-size:.85rem}
+.meta b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:.85rem;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,var(--sub))}
+.chip:hover{border-color:var(--c,#999)}
+button.chip{cursor:pointer;font:inherit}
+/* SECTION: toolbar */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:18px 0 8px;padding:12px 14px;background:var(--accent-bg);border:1px solid var(--line);border-radius:12px;font-size:.85rem;color:var(--sub)}
+.toolbar label{display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--ink);user-select:none}
+.toolbar input[type=checkbox]{width:18px;height:18px;accent-color:var(--coral);cursor:pointer}
+.count{margin-left:auto;font-weight:700;color:var(--coral)}
+.legend{margin:8px 4px 20px;font-size:.79rem;color:var(--sub)}
+.key{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px -1px 10px;border:1px solid rgba(0,0,0,.08)}
+.k-word{background:#fbe7c9}.k-part{background:#d9e6f2}.k-tail{background:#e8ddf1}
+#emptystar{display:none;margin:14px 4px;padding:14px;border:1px dashed var(--line);border-radius:12px;background:var(--card);color:var(--sub);font-size:.86rem;text-align:center}
+body.onlystar #emptystar.show{display:block}
+/* SECTION: section heading */
+.sec{margin:30px 4px 10px;display:flex;align-items:baseline;gap:10px}
+.sec h2{margin:0;font-size:1.05rem;color:var(--c,var(--coral));white-space:nowrap}
+.sec span{font-size:.78rem;color:var(--sub)}
+.sec::after{content:"";flex:1;height:1px;background:var(--line);align-self:center;min-width:20px}
+.sec.hidesec{display:none}
+main{max-width:900px;margin:0 auto;padding:0 16px 64px}
+[data-sec=v1]{--c:#4a7fa5}
+[data-sec=chorus]{--c:#d95d3f}
+[data-sec=v2]{--c:#8a5fa8}
+[data-sec=bridge]{--c:#4a9a92}
+/* SECTION: rows */
+.row{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:12px;margin:8px 0;position:relative}
+.row.hide{display:none}
+.row::after{content:"";position:absolute;left:-4px;top:10%;bottom:10%;width:4px;border-radius:4px;background:var(--star);opacity:0;transition:opacity .2s}
+.row[data-star="1"]::after{opacity:.85}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.92fr) 40px 40px;gap:8px;align-items:center;width:100%;border:0;background:none;padding:10px 10px 10px 14px;text-align:left;font:inherit;color:inherit}
+.head:hover{background:#fbf6ee}
+.kcol{display:flex;gap:8px;align-items:baseline;min-width:0}
+.idx{font-size:.72rem;color:var(--sub);flex:none;font-variant-numeric:tabular-nums}
+.krline{font-weight:700;font-size:1.02rem;color:#2e2b27;word-break:keep-all;overflow-wrap:anywhere}
+.rr{font-size:.8rem;color:#8a8378;font-family:ui-monospace,Consolas,"Courier New",monospace;overflow-wrap:anywhere;min-width:0;cursor:copy;background:#f3ede2;border-radius:6px;padding:2px 7px;border:1px solid #e6ddcc;justify-self:start;max-width:100%}
+.rr:hover{background:#ece3d2;border-color:#d8cbb4}
+.zh{font-size:.86rem;color:var(--zh);min-width:0}
+.star-btn{width:40px;height:40px;border:0;background:none;border-radius:9px;color:#cfc6b6;font-size:1.3rem;line-height:1;cursor:pointer;padding:0}
+.star-btn:hover{background:#f3ead9}
+.row[data-star="1"] .star-btn{color:var(--star)}
+.star-btn.pop{animation:starpop .34s ease}
+@keyframes starpop{0%{transform:scale(1)}40%{transform:scale(1.45) rotate(12deg)}100%{transform:scale(1)}}
+.chev{width:30px;height:30px;margin:5px;border-radius:50%;background:var(--accent-bg);color:var(--coral);display:flex;align-items:center;justify-content:center;font-size:.95rem;transition:transform .22s;justify-self:end;flex:none}
+.row.open .chev{transform:rotate(90deg)}
+/* SECTION: detail card */
+.detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.row.open .detail{grid-template-rows:1fr}
+.detail-in{overflow:hidden;min-height:0}
+.dbody{padding:14px 16px 16px;border-top:1px dashed var(--line)}
+.detail h3{margin:12px 0 6px;font-size:.85rem;color:var(--c,var(--coral))}
+.detail h3:first-child{margin-top:0}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 12px}
+.dcell{border-radius:9px;padding:8px 10px;min-width:0;border:1px solid}
+.dcell b{display:block;font-size:1rem;font-weight:700;color:#2e2b27;margin-bottom:3px;word-break:keep-all}
+.dcell i{font-style:normal;color:var(--sub);font-size:.77rem}
+.dcell.c-word{background:#fdf3e0;border-color:#eeddc0}
+.dcell.c-part{background:#e9f0f7;border-color:#d4e0ec}
+.dcell.c-tail{background:#efe7f4;border-color:#ddcfe8}
+.detail ul{margin:4px 0 8px;padding-left:1.3em;font-size:.86rem}
+.detail li{margin:5px 0}
+.pron{background:#eef3ee;border:1px solid #d9e3d9;border-radius:9px;padding:8px 11px;font-size:.81rem;color:#33502f;margin:6px 0}
+.tag{display:inline-block;background:var(--coral-soft);color:#8c3a20;border-radius:5px;padding:1px 7px;font-size:.74rem;margin-right:5px;font-weight:600}
+/* SECTION: toast */
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#33302b;color:#fff;padding:9px 18px;border-radius:999px;font-size:.83rem;opacity:0;pointer-events:none;transition:.25s;z-index:5}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:680px){
+.head{grid-template-columns:minmax(0,1fr) 40px 40px;row-gap:3px;padding-right:8px}
+.head .kcol,.rr,.zh{grid-column:1}
+.chev{grid-row:1;grid-column:2;align-self:center}
+.head .star-btn{grid-row:1;grid-column:3}
+.zh{padding-right:4px}
+}
+</style>
+</head>
+<body>
+
+<div id="wall" aria-hidden="true"></div>
+
+<!-- SECTION: header -->
+<header>
+  <p class="backline"><a href="index.html">← 返回歌单</a></p>
+  <h1>😊 <span class="en">SMILEY</span>（스마일리）</h1>
+  <p class="meta">🎵 <b>YENA（최예나）feat. BIBI（비비）</b> · 首张迷你专辑《ˣ‿ˣ (SMiLEY)》出道主打（2022.01.17）· 作词 twlv／BIBI／YENA／72 · "笑着把难过翻页"的甜酷宣言 · 歌词来源：colorcodedlyrics（genie 口径）× letras 交叉核实</p>
+  <nav class="chips" aria-label="段落导航">
+    <a class="chip" href="#sec-v1" data-sec="v1">🐣 Verse 1</a>
+    <a class="chip" href="#sec-chorus" data-sec="chorus">☀️ Chorus</a>
+    <a class="chip" href="#sec-v2" data-sec="v2">🦋 Verse 2（BIBI rap）</a>
+    <a class="chip" href="#sec-bridge" data-sec="bridge">🌈 Bridge</a>
+  </nav>
+  <div class="toolbar">
+    <label><input type="checkbox" id="fstar">⭐ 只看我标的句</label>
+    <button class="chip" type="button" id="expandall" style="--c:#8a8378">📖 全部展开 / 收起</button>
+    <span class="count" id="cnt">已标 0 句</span>
+  </div>
+  <p class="legend">📋 点击行右侧 <b>★</b> 收藏这句（存本机浏览器）· 点击灰色罗马音可直接复制 · 展开后：逐块拆解 <span class="key k-word"></span>词块 <span class="key k-part"></span>助词 <span class="key k-tail"></span>词尾 ＋ 词汇语法＋发音 ｜ 本曲以 <b>반말 平语</b>为主＋大量英语插句；BIBI rap 段俚语密集，是全站第一首"骂骂咧咧但很甜"的歌 🍬</p>
+  <div id="emptystar">还没有收藏任何句子 🐣 —— 点一行右侧的 ★ 就能把它加进来。</div>
+</header>
+
+<main>
+
+<!-- SECTION: verse1 -->
+<div class="sec" id="sec-v1" data-sec="v1"><h2>🐣 Verse 1</h2><span>别哭 · 笑着就是赢</span></div>
+
+<div class="row" id="c1" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">01</span><span class="krline kr">울지 마 울지 마 어린아이같이</span></span>
+    <span class="rr">ulji ma ulji ma eorinai-gachi</span><span class="zh">别哭啦别哭啦，别像个小孩子</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-tail"><b class="kr">울지 마</b><i>울다 哭＋-지 마"别…"</i></div>
+      <div class="dcell c-word"><b class="kr">어린아이</b><i>小孩子（어리다＋아이）</i></div>
+      <div class="dcell c-part"><b class="kr">같이</b><i>같다"像…一样"＋이</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-지 마(라)</b>＝禁止命令"别做…"，반말 版（敬语是 -지 마세요）。与《SMARTPHONE》的 -아/어라 命令同场对照：一个喊"做！"，一个喊"别！"。</li>
+      <li>⚠️ 울다 是 <b>ㄹ 不规则</b>：只有 ㄹ 遇到 ㄹ/ㅂ/ㄴ 才脱落（울면→울면 OK，울ㅂ→웁니다）；接 -지 时 ㄹ 保留读 [울지]。</li>
+      <li>아이＝孩子（固有词）。어린아이같이＝"像小孩那样（哭）"，前置修饰语序是韩语常态。</li>
+    </ul>
+    <p class="pron">🔊 发音：같이 [가치]（<b>ㄷ＋이→치</b> 音变，拼写读不出来的经典）；어린 [어린]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c2" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">02</span><span class="krline kr">웃는 게 웃는 게 이기는 거라구</span></span>
+    <span class="rr">unneun ge unneun ge igineun georagu</span><span class="zh">笑就是"笑就赢了"呀</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">웃는 게</b><i>웃다笑＋-는 것 的名词化</i></div>
+      <div class="dcell c-word"><b class="kr">이기는</b><i>이기다 赢＋-는</i></div>
+      <div class="dcell c-tail"><b class="kr">거라구</b><i>＝것이라고"是…"引用</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-는 것</b>＝"…这件事"（动词名词化），口语缩成 <b class="kr">-는 게</b>。和《最讨厌》"잘해준 게 죄인 거라면"的 게 是同一个。</li>
+      <li>⭐ <b class="kr">-ㄴ/는다고</b> 引用词尾的口语链：것이라고 → 거라고 → <b>거라구</b>（구＝고 的撒娇软化音，与《Catch Catch》-라구 同源）。注意：-다면서 是"听说…？"转述质疑，-라고(구) 是直引/断言，方向相反。</li>
+      <li>全曲题眼：对小孩说的"别哭——笑才赢"，也是 YENA 出道宣言 😤🐣</li>
+    </ul>
+    <p class="pron">🔊 发音：웃는 [운는]（ㅅ 在 ㄴ 前鼻音化）；이기는 [이기는]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c3" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">03</span><span class="krline kr">You're so cute ／ You're so dumb</span></span>
+    <span class="rr">you're so cute you're so dumb</span><span class="zh">你好可爱／你好笨哦</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">dumb</b><i>英语"傻乎乎的"（带宠溺）</i></div>
+    </div>
+    <h3>🔍 讲解</h3>
+    <ul>
+      <li>cute＋dumb 一夸一损，先立住"嘴硬心软"的语气，后面韩语段全是这套傲娇逻辑。</li>
+      <li>K-pop 里英语插句常承担 hook 功能，跟着哼即可，不用抠语法。</li>
+    </ul>
+  </div></div></div>
+</div>
+
+<div class="row" id="c4" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">04</span><span class="krline kr">네가 하는 말이 오늘따라 듣기 싫어</span></span>
+    <span class="rr">nega haneun mari eoneulttara deutgi silheo</span><span class="zh">你说的话，今天格外让人不想听</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">하는 말</b><i>하다＋-는 修饰 말"话"</i></div>
+      <div class="dcell c-part"><b class="kr">오늘따라</b><i>今天＋따라"格外"</i></div>
+      <div class="dcell c-tail"><b class="kr">듣기 싫어</b><i>들다＋기 싫다"不想听"</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-기 싫다</b>＝不想做…"（动词词干＋기 名词化＋싫다）：먹기 싫어不想吃、가기 싫어不想去。和《最讨厌》"그 말이 제일 싫어"（명사＋가 싫다）对照着记。</li>
+      <li><b class="kr">-(으)ㄴ/는 날</b>思路的兄弟：<b class="kr">오늘따라</b>（따라＝"跟着"引申"唯独今天显得"）——"다른 날은 괜찮은데 오늘따라…（别的日子都行，就今天…）"是高频句式。</li>
+      <li>듣다 的 ㄷ 是<b>特殊不规则</b>：只在 ㄹ/ㅂ/ㄴ/ㅈ/ㅎ 前脱落（들고→드꼬、듣지→드지）；接 기 的 ㄱ 不在名单，保留并紧音化 [듯끼]。</li>
+    </ul>
+    <p class="pron">🔊 发音：듣기 [듯끼]；싫어 [시러]（<b>ㄹ 后 ㄴ→ㄹ</b> 流音化，시-러）。⚠️ 平台文本此处写作 니가，读音相同，官方 genie 口径为 네가。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c5" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">05</span><span class="krline kr">하늘을 한번 쳐다보고 내가 꾹 참고</span></span>
+    <span class="rr">haneul-eul hanbeon chyeodabogo naega kkuk chamgo</span><span class="zh">抬头看一眼天空，我使劲忍住</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">하늘을</b><i>天空（固有词）＋를</i></div>
+      <div class="dcell c-word"><b class="kr">쳐다보고</b><i>쳐다보다 仰望＋-고</i></div>
+      <div class="dcell c-part"><b class="kr">꾹</b><i>副词"使劲、用力"</i></div>
+      <div class="dcell c-tail"><b class="kr">참고</b><i>참다 忍住＋-고</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>🔁 <b class="kr">꾹 참다</b>《364》"꾹 참을래도 못 참아"原班重演——"憋住情绪"的标配搭配：꾹 참다／터지지 않게 참다。</li>
+      <li><b class="kr">하늘</b>＝固有词"天"⚠️ 陷阱词：不是汉字词（对照"天空 天空"是另一词）。《364》的"절대"是汉字词、하늘 不是。</li>
+      <li>한번（ 한번/두번 次数）与《Catch Catch》의 한 번 一致：回＋次 的"番"字系汉字词 回。</li>
+    </ul>
+    <p class="pron">🔊 发音：하늘 [하늘]；쳐다 [처다]；참고 [참고]（ㅁ 后 ㄱ 不变）。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c6" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">06</span><span class="krline kr">맘을 다잡고 네게 밝게 웃어줄게</span></span>
+    <span class="rr">mam-eul dajabgo nege balkge useojulge</span><span class="zh">重整心情，对你回一个灿烂的笑吧</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">맘을</b><i>＝마음을 心（固有词）</i></div>
+      <div class="dcell c-word"><b class="kr">다잡고</b><i>다잡다 收拢稳住＋-고</i></div>
+      <div class="dcell c-part"><b class="kr">네게</b><i>＝너에게 对你</i></div>
+      <div class="dcell c-tail"><b class="kr">웃어줄게</b><i>웃어주다＋-ㄹ게 承诺</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-아/어 주다</b>＝为某人做…"＋<b class="kr">-ㄹ게</b>＝"我给你做"（第一人称承诺）。对照《364》-을래（意愿/邀请"要不要…"）：-ㄹ게 是"我做给你"，方向是我→你。</li>
+      <li>마음 口语缩成 맘（《364》"맘먹다"同款）；다잡다＝단단히 잡다 的缩略，"把心收稳"。</li>
+      <li>⚠️ <b class="kr">밝다</b> 属 ㄹ 不规则家族：接 ㄱ 时 ㄹ 保留、ㄱ 硬化为ㅋ → 밝게 [발께]。</li>
+    </ul>
+    <p class="pron">🔊 发音：밝게 [발께]；웃어줄게 [우더줄게]（웃어 读 [우서]，ㅅ 连音到 어 上）。🔁 这句的"맘／꾹／웃어"都能在《364》里找到亲戚。</p>
+  </div></div></div>
+</div>
+
+<!-- SECTION: chorus -->
+<div class="sec" id="sec-chorus" data-sec="chorus"><h2>☀️ Chorus</h2><span>smile away · 把难过翻篇（全曲重复 3 次，只拆一次）</span></div>
+
+<div class="row" id="c7" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">07</span><span class="krline kr">And I say hey ／ I'm gonna make it smile smile smile away</span></span>
+    <span class="rr">and i say hey i'm gonna make it smile smile smile away</span><span class="zh">我说嘿——我要把它笑走笑走笑走</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">smile away</b><i>英语"笑着驱散…"</i></div>
+    </div>
+    <h3>🔍 讲解</h3>
+    <ul>
+      <li>away 在这里是"…掉、…走"的方向补语：chase away 赶走、wash away 冲走、smile away 笑走——副歌的造词逻辑全靠这个。</li>
+      <li>gonna＝going to 口语缩读；make it smile 的 it 指"那件事／坏情绪"。</li>
+    </ul>
+  </div></div></div>
+</div>
+
+<div class="row" id="c8" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">08</span><span class="krline kr">예쁘게 웃고 넘겨버릴래</span></span>
+    <span class="rr">yeppeuge utgo neomgyeobeorillae</span><span class="zh">漂漂亮亮地笑一下，然后全部翻篇</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">예쁘게</b><i>예쁘다＋-게 副词化</i></div>
+      <div class="dcell c-word"><b class="kr">넘겨</b><i>넘기다 翻页/越过</i></div>
+      <div class="dcell c-tail"><b class="kr">버릴래</b><i>-아/어 버리다 完结＋ㄹ래</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 新语法 <b class="kr">-아/어 버리다</b>＝"彻底…掉、…光"（完成感＋不留恋）：먹어 버리다吃光、잊어 버리忘掉、넘겨 버리다翻篇。</li>
+      <li><b class="kr">-게</b> 副词化：예쁘게（漂亮地）／밝게（明亮地，c6）／좋게（好好地）——《最讨厌》"잘해준 게"里的 잘 就是副词形态，-게 是形容词变副词的正路。</li>
+      <li>-ㄹ래（c6 刚学了 -ㄹ게）这里是 -ㄹ<b>래</b>＝"我要…"的意愿：一字之差，게 承诺对方、래 宣告自己。</li>
+    </ul>
+    <p class="pron">🔊 发音：예쁘게 [예쁘게]（ㅂ 在辅音 ㄱ 前保留；⚠️ 遇元音才变 예뻐）；넘겨버릴래 [넘겨버릴래]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c9" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">09</span><span class="krline kr">Just Smile away ／ Just smile away（×2 归并）</span></span>
+    <span class="rr">just smile away</span><span class="zh">就笑走它吧</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <ul>
+      <li>纯英语钩子，副歌出现两次；跟唱重点在 away 的弱读 [əˈweɪ]。</li>
+      <li>just 在这里是"就／只管"——和《最讨厌》的"딱（就只）"异曲同工的限定语气。</li>
+    </ul>
+  </div></div></div>
+</div>
+
+<div class="row" id="c10" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">10</span><span class="krline kr">아픔, 슬픔, 외로움 잊게</span></span>
+    <span class="rr">apeum, seulpeum, oeroum itge</span><span class="zh">疼痛、伤心、孤独——都忘掉吧</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">아픔</b><i>아프다→아픔 痛</i></div>
+      <div class="dcell c-word"><b class="kr">슬픔</b><i>슬프다→슬픔 悲伤</i></div>
+      <div class="dcell c-word"><b class="kr">외로움</b><i>외롭다→외로움 孤独</i></div>
+      <div class="dcell c-tail"><b class="kr">잊게</b><i>잊다 忘＋-게</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 新构词课：<b class="kr">形容词 → 名词加 -ㅁ/-음</b>：아프다→아픔、슬프다→슬픔（ㅂ不规则：프＋음→픔）、외롭다→외로움（롭＋움→로움）、그립다→그리움（《It was love》学过的"思念"🔁）。</li>
+      <li>잊다 的 ㄷ 不规则：接 ㄹ/ㅂ/ㄴ/ㅈ/ㅎ 脱落（잊고→익고、잊지→이치）；接 ㄱ 紧音化 [잊께]。</li>
+      <li>三个情绪名词＋"잊게（愿它们被忘记）"——-게 这里表"使役＋祝愿"，像许愿句。</li>
+    </ul>
+    <p class="pron">🔊 发音：아픔 [아픔]、슬픔 [슬픔]、잊게 [잊께]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c11" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">11</span><span class="krline kr">I say hey ／ I never wanna cry cry cry all day</span></span>
+    <span class="rr">i say hey i never wanna cry cry cry all day</span><span class="zh">我说嘿——我才不要整天哭哭啼啼</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">wanna</b><i>＝want to 口语缩读</i></div>
+      <div class="dcell c-word"><b class="kr">all day</b><i>整天（外来语）</i></div>
+    </div>
+    <h3>🔍 讲解</h3>
+    <ul>
+      <li>🔁 all day 与《364》"All day 일주일에 7일쯤"同位复现——两首的英语段都能当"程度副词"素材库。</li>
+      <li>never wanna＝"才不要"，态度词；cry cry cry 三连对应 smile smile smile，副歌对称美。</li>
+    </ul>
+  </div></div></div>
+</div>
+
+<div class="row" id="c12" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">12</span><span class="krline kr">갑자기 눈물이 차오를 땐</span></span>
+    <span class="rr">gapjani nunmur-i cha-oreul ttaen</span><span class="zh">眼泪突然涌上来的时刻</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">갑자기</b><i>突然（갑작＋이）</i></div>
+      <div class="dcell c-word"><b class="kr">눈물이</b><i>眼泪（固有词）＋가</i></div>
+      <div class="dcell c-tail"><b class="kr">차오를 땐</b><i>차오르다涌起＋-(으)ㄹ 때</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 补一个新空位：<b class="kr">-(으)ㄹ 때</b>＝"…的时候"（将来/一般性时间点）：울 때 哭的时候、만날 때 见面的时候。对比《最讨厌》"집에 갈 시간인데"的-ㄹ（该回家的"时候"）同一系。</li>
+      <li><b class="kr">차오르다</b>＝（水/情绪）涌上来：눈물이 차오르다 眼泪打转、용기가 차오르다 勇气涌起。르 不规则：르＋아→ㄹ라 → 차올라/차오를 ✓。</li>
+      <li>눈물＝<b>固有词</b>"眼泪"，不拆汉字（中文"泪水"的"泪"只存在于汉语，韩语就是一个固有词）。</li>
+    </ul>
+    <p class="pron">🔊 发音：갑자기 [갑짜니]（ㅂ 后 ㄱ 紧音化→ㄲ）；땐 [땐]；차오를 때 [차오를땐]（ㄹ 后 ㄷ 紧音化）。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c13" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">13</span><span class="krline kr">안녕이라 말할래 with my smiley face</span></span>
+    <span class="rr">annyeong-ira malhalae with my smiley face</span><span class="zh">我要用笑脸说"再见"（用我的 smiley face）</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-part"><b class="kr">안녕이라</b><i>＝안녕이라고"说你好/再见"</i></div>
+      <div class="dcell c-tail"><b class="kr">말할래</b><i>말하다＋-ㄹ래 意愿</i></div>
+      <div class="dcell c-word"><b class="kr">smiley</b><i>smile＋-y 构词"爱笑的"</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">(이)라고</b>＝引用具体词句"说'…'"：감사하다고 말하다。这里이라是이라고 的缩略（《It was love》"그건 사랑이었다고"同款 이었다고 时态版🔁）。</li>
+      <li>안녕 一词两吃：见面"你好"＋告别"再见"——歌名逻辑：笑着说 bye 就是 smiley。</li>
+      <li>英语构词 -y：smile→smiley（像 cute→cutie）；专辑名《ˣ‿ˣ (SMiLEY)》就是把 smiley 拆成符号脸 ˣ‿ˣ 😊</li>
+    </ul>
+    <p class="pron">🔊 发音：안녕 [안녕]（ㅇ 终声 ng）；말할래 [말할래]。</p>
+  </div></div></div>
+</div>
+
+<!-- SECTION: verse2 -->
+<div class="sec" id="sec-v2" data-sec="v2"><h2>🦋 Verse 2（BIBI rap）</h2><span>俚语火力段 · "坏坏的才活得下去"</span></div>
+
+<div class="row" id="c14" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">14</span><span class="krline kr">비웃을 때 빼고 내 입꼬리는 chillin'</span></span>
+    <span class="rr">bi-useul ttae ppaego nai-ppokkolineun chillin</span><span class="zh">除了被人嘲笑的时候，我的嘴角都很松弛</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">비웃을 때</b><i>비웃다 讥笑＋-(으)ㄹ 때</i></div>
+      <div class="dcell c-part"><b class="kr">빼고</b><i>빼다 拿出→"除外"</i></div>
+      <div class="dcell c-word"><b class="kr">입꼬리</b><i>嘴角（입＋꼬리）</i></div>
+      <div class="dcell c-word"><b class="kr">chillin'</b><i>英语俚语"很放松"</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>🔁 c12 刚学的 <b class="kr">-(으)ㄹ 때</b> 立刻复现：비웃을 때＝"（被）嘲笑的时候"。</li>
+      <li><b class="kr">입꼬리</b>＝입（嘴）＋꼬리（尾巴）→"嘴角"；입꼬리 올라가다 上扬＝开心，立住"BIBI 式身体词汇"。</li>
+      <li>~는/을 빼고＝"…除外"：다 맛있는데 매운 거 빼고（除了辣的都好吃）。</li>
+    </ul>
+    <p class="pron">🔊 发音：비웃을 [비우슬]（ㅅ 终声读 t→连音 슬）；입꼬리 [입꼬리]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c15" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">15</span><span class="krline kr">나빠야지 살아남지 넌 뭐해</span></span>
+    <span class="rr">nap-payaji sar-anamji neon mwohae</span><span class="zh">变坏才活得下去啊，你在干嘛呢</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-tail"><b class="kr">나빠야지</b><i>나쁘다＋-아야지"就得…"</i></div>
+      <div class="dcell c-word"><b class="kr">살아남지</b><i>살아남다 生存＋-지 反问</i></div>
+      <div class="dcell c-word"><b class="kr">뭐해</b><i>＝뭐 하고 있어 干嘛呢</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 新语法 <b class="kr">-(으)야지</b>＝"就得…才（行）"，自问自答的狠话语气：아파야지（疼才证明活着）、예뻐야지。比 -아야 한다 情绪浓度高一个档。</li>
+      <li>살다＋남다＝살아남다"活下来"（复合动词：남다 剩下）。"坏一点才能活"——BIBI 的反鸡汤宣言。</li>
+      <li>뭐해＝뭐（什么）＋해，"干嘛呢"，日常率 100% 的缩略（完整 뭐 하고 있어?）。</li>
+    </ul>
+    <p class="pron">🔊 发音：나빠야지 [나빠야지]（ㅂ 不规则 나쁘＋어야→나빠）；뭐 [뭐]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c16" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">16</span><span class="krline kr">귀엽고 예쁘면 장땡이냐 근데</span></span>
+    <span class="rr">gwiyeopgo yeppeumyeon jangttaeng-inya geunde</span><span class="zh">可爱又漂亮就全行了吗，切</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">귀엽고</b><i>귀엽다 可爱＋-고</i></div>
+      <div class="dcell c-tail"><b class="kr">예쁘면</b><i>예쁘다＋-면"如果"</i></div>
+      <div class="dcell c-word"><b class="kr">장땡이냐</b><i>俗语"全算/全赢"＋냐</i></div>
+      <div class="dcell c-part"><b class="kr">근데</b><i>＝그런데 但是（口语）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">장땡</b>：骰子/牌戏术语"通吃、全算赢"，引申俗语"（那样就）万事OK呗？"——带反讽。<b class="kr">-냐</b> 是 -니 的更冲反问，"是那样吗？"</li>
+      <li>-면（假设"如果"）🔁 复现：《364》함께면＝함께＋이면 的省 이 逻辑相同，예쁘면＝예쁘＋면。</li>
+      <li>근데＝그런데 口语形（《最讨厌》里도 高频出现），句尾拖一个"근데"制造未尽之意。</li>
+    </ul>
+    <p class="pron">🔊 发音：귀엽고 [귀업꾜]（ㅂ 终声＋紧音化）；예쁘면 [예쁘면]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c17" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">17</span><span class="krline kr">널 보고 있으니까 기분이가 좋네</span></span>
+    <span class="rr">neol bogo iss-eunikka gibun-i-ka jon-ne</span><span class="zh">因为你一直在眼前看呀，心情真好</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-part"><b class="kr">널</b><i>＝너를 你（宾格缩略）</i></div>
+      <div class="dcell c-tail"><b class="kr">보고 있으니까</b><i>-고 있다＋-니까 原因</i></div>
+      <div class="dcell c-word"><b class="kr">기분이가</b><i>心情＋双主格（节奏用法）</i></div>
+      <div class="dcell c-tail"><b class="kr">좋네</b><i>좋다＋-네 感叹</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 补空位：<b class="kr">-고 있다</b>＝正在进行"正在…"（보다→보고 있다 正看着）。和 -는 중이다 同义，歌里更爱用 -고 있다。</li>
+      <li><b class="kr">-(으)니까</b>＝"因为…所以"（主观原因）🔁 后面《네모네모》"선물이니까"还会再见。</li>
+      <li>기분＝汉字词 氣分；<b class="kr">-네</b> 感叹🔁《Catch Catch》同款复现。</li>
+      <li>⚠️ "기분<b>이가</b> 좋네"的双主格（气分的格助词叠加）是 rap 为凑拍子的口语花样，正常写作 기분이 좋네——听得出节奏就行，别照抄进作文 😆</li>
+    </ul>
+    <p class="pron">🔊 发音：있으니까 [읻쓰니까]；널 [널]；좋네 [조네]（ㅎ 收音读 t 遇 ㄴ → 鼻音化）。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c18" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">18</span><span class="krline kr">삐뚤어진 성격 모두 나를 겁내</span></span>
+    <span class="rr">ppittul-eojin seong-gyak modu nar-eul geom-nae</span><span class="zh">扭曲的性子，谁都怕我</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">삐뚤어진</b><i>삐뚤다→삐뚤어지다＋-ㄴ</i></div>
+      <div class="dcell c-word"><b class="kr">성격</b><i>汉字词 性格</i></div>
+      <div class="dcell c-part"><b class="kr">모두</b><i>副词"全都"</i></div>
+      <div class="dcell c-tail"><b class="kr">겁내</b><i>＝겁나다 害怕（반말）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 补空位：<b class="kr">-아/어지다</b>＝"变得…"（状态变化／被动）：삐뚤다→삐뚤어지다 变歪、예뻐지다 变漂亮、멀어지다 变远（《네모네모》马上复现）。</li>
+      <li><b class="kr">삐뚤-</b>词根＝歪歪扭扭；《네모네모》的 "삐뚤빼뚤해" 同根，两首歌先串起来 📐×🦋</li>
+      <li>겁내＜겁나다：겁（胆子）＋나（变"纳"走？记搭配就行）；반말 缩成 겁내 [굼내]。</li>
+    </ul>
+    <p class="pron">🔊 发音：겁내 [굼내]（ㅂ 在 ㄴ 前鼻音化→ㅁ！这是"ㅂ·ㅍ→ㅁ"规则的标准案例）。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c19" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">19</span><span class="krline kr">아주 그냥 확 너는 왜 계속 웃어?</span></span>
+    <span class="rr">aju geu-nyang hwaek neoneun wae gyesok useo</span><span class="zh">真是的，突然一下——你干嘛一直在笑？</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">아주</b><i>副词"非常、简直"</i></div>
+      <div class="dcell c-word"><b class="kr">그냥</b><i>副词"就那样／干脆"</i></div>
+      <div class="dcell c-word"><b class="kr">확</b><i>拟态副词"猛地、唰地"</i></div>
+      <div class="dcell c-word"><b class="kr">계속</b><i>汉字词 繼續</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">그냥</b>——韩语口语使用率之王之一："그냥 그래（就一般般）""그냥 두고（就先放着）"。三个副词连投 아주 그냥 확 ＝ "简直 说变就变 唰地"，rap 节奏连珠炮。</li>
+      <li>왜＋动词＝"干嘛老…"：왜 웃어 笑啥、왜 봐 看啥（《Catch Catch》同款质问位）。</li>
+      <li>계속 웃다＝不停笑——BIBI 视角看 YENA：这人怎么一直在笑（伏笔 bridge"其实是装的吗？"）👀</li>
+    </ul>
+    <p class="pron">🔊 发音：그냥 [그냥]（ㅇ 终声 ng）；계속 [계속]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c20" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">20</span><span class="krline kr">당황하는 틈을 타 날 무장해제</span></span>
+    <span class="rr">danghwang-haneun teum-eul ta nal mujanghaejae</span><span class="zh">趁我一慌的缝隙，把我"解除武装"</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">당황하는</b><i>汉字词 當황＋-는</i></div>
+      <div class="dcell c-part"><b class="kr">틈을 타</b><i>惯用"틈을 타다 钻空子"</i></div>
+      <div class="dcell c-part"><b class="kr">날</b><i>＝나를 我（宾格）</i></div>
+      <div class="dcell c-word"><b class="kr">무장해제</b><i>汉字词 武裝解除</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>🔁 <b class="kr">틈</b>＝缝隙（固有词），《364》"1cm 틈도 절대 없게"再见——这次进了惯用语 <b class="kr">틈을 타다</b>"钻空子、趁虚而入"。</li>
+      <li><b class="kr">무장해제</b> 汉字词 武裝解除，网络语义"被萌得缴械"：你一笑我就破防（和《最讨厌》"防御全被破"的情绪同线）。</li>
+      <li>당황하다（当황）→ 现在分词 당황하는：한자词＋하다 变"慌张的（那一刻）"。</li>
+    </ul>
+    <p class="pron">🔊 发音：틈을 [터믈]（连音＋ㅂ 遇 ㄹ 流音化）；날 [날]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c21" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">21</span><span class="krline kr">친구가 될 수 있을까 우리 둘이</span></span>
+    <span class="rr">chin-gu-ga doel su isseulkka uri dur-i</span><span class="zh">我们俩，能成为朋友吗？</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">친구가</b><i>汉字词 親舊 朋友＋가</i></div>
+      <div class="dcell c-tail"><b class="kr">될 수 있을까</b><i>되다＋-ㄹ 수 있다疑问</i></div>
+      <div class="dcell c-part"><b class="kr">우리 둘이</b><i>我们 俩人＋이</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 补空位：<b class="kr">-(으)ㄹ 수 있다／없다</b>＝"能／不能…"（可能）：될 수 있을까 能成为吗、할 수 있어 能做。</li>
+      <li>되다 的 ㄷ 不规则：接 ㄹ 脱落 → 되＋ㄹ＝될。⚠️ 正写是 될 수（分写），平台文本连写成为 될수。</li>
+      <li>친구＝汉字词 親舊（"亲+旧"，老朋友之义）——速查表老朋友🔁；둘이 的 ㄹ 读 [두리]（ㄹ 流音连音）。</li>
+    </ul>
+    <p class="pron">🔊 发音：있을까 [이쓸까]（있 的 ㅅ 遇 ㅋ 紧音化）；둘이 [두리]。</p>
+  </div></div></div>
+</div>
+
+<!-- SECTION: bridge -->
+<div class="sec" id="sec-bridge" data-sec="bridge"><h2>🌈 Bridge</h2><span>真心话时间 · "世界说我疯"</span></div>
+
+<div class="row" id="c22" data-sec="bridge">
+  <div class="head">
+    <span class="kcol"><span class="idx">22</span><span class="krline kr">사실 나의 맘속은 그게 아닌데</span></span>
+    <span class="rr">sassil na-ui mamsog-eun geu-ge anin-de</span><span class="zh">其实我心里，根本不是那样啊…</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">사실</b><i>汉字词 事實</i></div>
+      <div class="dcell c-word"><b class="kr">맘속은</b><i>마음＋속 内心＋은</i></div>
+      <div class="dcell c-tail"><b class="kr">아닌데</b><i>아니다＋-ㄴ데 转折</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>🔁 <b class="kr">-ㄴ데</b> 背景铺垫"（…）可是…"：《最讨厌》"비도 오는데（还下着雨呢…）"同款留白，话尾一悬，潜台词全在省略号里。</li>
+      <li><b class="kr">속</b>＝内部（固有词）：맘속心里、집속屋里、눈속眼泪里（比喻）。</li>
+      <li>사실＝事实（汉字词 事實）🔁 速查表老朋友；口语常开头"사실은…（其实嘛…）"。</li>
+    </ul>
+    <p class="pron">🔊 发音：사실 [사실]（词中 ㅅ 不触发紧音化）；아닌데 [아닌데]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c23" data-sec="bridge">
+  <div class="head">
+    <span class="kcol"><span class="idx">23</span><span class="krline kr">웃어넘기기에 난 너무 행복해</span></span>
+    <span class="rr">useoneomgi-e nae nomu haengbok-hae</span><span class="zh">只想笑着翻篇的我，其实超幸福（藏不住的开心）</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">웃어넘기</b><i>웃다＋넘기다→"笑着翻篇"</i></div>
+      <div class="dcell c-part"><b class="kr">-기에</b><i>"就…而言／用来…"</i></div>
+      <div class="dcell c-word"><b class="kr">너무</b><i>副词"太、非常"</i></div>
+      <div class="dcell c-word"><b class="kr">행복해</b><i>汉字词 幸福</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">-기(에)</b>＝"就…来说／用来…"：웃어넘기엔（拿来一笑而过，正写엔＝에＋는）——上一句"그게 아닌데（其实不是那样）"，这里反转："不是装的，是真的幸福到藏不住"。全曲题眼 🌈</li>
+      <li><b class="kr">웃다＋넘기다</b>复合＝把事笑着翻过去——和 c8 "넘겨버릴래"再会：넘기다 单独是"翻页/通过"，加 웃어 才有"一笑置之"。</li>
+      <li>행복＝汉字词 幸福 🔁（《364》행복으로 꽉 채울 同源）。</li>
+    </ul>
+    <p class="pron">🔊 发音：웃어 [우서]（웃다 ㅅ 脱落，c6 同款）；행복해 [행복해]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c24" data-sec="bridge">
+  <div class="head">
+    <span class="kcol"><span class="idx">24</span><span class="krline kr">세상 환히 웃고 있는 내게 미친 세상은 날 미쳤다 하겠지</span></span>
+    <span class="rr">sesang hwani utgo iss-neun naege michin sesang-eun nal michyeolta hagetji</span><span class="zh">对笑得满眼放光的，那个疯世界大概会说"她疯了吧"</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">세상</b><i>世界（固有词⚠️陷阱）</i></div>
+      <div class="dcell c-tail"><b class="kr">웃고 있는</b><i>-고 있다＋-는 修饰</i></div>
+      <div class="dcell c-word"><b class="kr">미친</b><i>미치다 疯＋-ㄴ</i></div>
+      <div class="dcell c-tail"><b class="kr">하겠지</b><i>하＋-겠-＋-지 推测</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⚠️ 再钉一遍钉子：<b class="kr">세상</b> 是<b>固有词</b>（虽可联想"世上"，词典不录为汉字词）——你之前被我纠正过的那次🔁 这次自己认出来。</li>
+      <li>⭐ 补空位：<b class="kr">-겠-</b>＝推测/意志："겠지（大概会…吧）"——하＋겠＋지→하겠지。《364》서운해할 거야（确定将来）vs 하겠지（揣测带自嘲）语感差。</li>
+      <li><b class="kr">미치다</b> 疯狂：미친 세상（疯的世界）／미쳤어?!（你疯啦?!）——韩国人日常感叹词级。</li>
+      <li>-고 있는 做连体修饰："正在笑的（我）"＝进行中状态＋修饰名词，两课合一。</li>
+    </ul>
+    <p class="pron">🔊 发音：미쳤다 [미철따]（ㅌ 收音使后接 ㄷ 紧音化为 ㄸ）；내게 [내게]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c25" data-sec="bridge">
+  <div class="head">
+    <span class="kcol"><span class="idx">25</span><span class="krline kr">한 번 사는 내 삶 I smile it（＋I don't care ／ Even it's lonely &amp; dark）</span></span>
+    <span class="rr">han beon sa-neun nae sal i smile it</span><span class="zh">只活一次的我的人生，我把它笑过（哪怕孤独又黑）</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-part"><b class="kr">한 번</b><i>一次（回 番 汉字词）</i></div>
+      <div class="dcell c-tail"><b class="kr">사는</b><i>살다＋-는"活着的"</i></div>
+      <div class="dcell c-word"><b class="kr">삶</b><i>人生（살다→삶 名词化）</i></div>
+      <div class="dcell c-word"><b class="kr">I smile it</b><i>英语自造"把它笑掉"</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-ㅁ 名词化</b>收官：살다→삶（人生／生活，固有词）。c10 学了 -ㅁ/-음（아픔·슬픔），这里来了最重的一发。对照 生命＝생명（汉字词）：삶 更"活过的一生"。</li>
+      <li>"한 번 사는 인생"＝韩国版 carpe diem，高频到刻进 DNA；한 번 呼应 c5 的 한번。</li>
+      <li>周边英语 ad-lib（I don't care／What u saying／Even it's lonely &amp; dark）态度挂件，跟唱即可。末遍副歌重复同前，全卡收束 ☀️</li>
+    </ul>
+    <p class="pron">🔊 发音：삶 [살]（终声 ㅁ 后接辅音时 [살ㅁ]，独立读 [살]）；사는 [사는]。</p>
+  </div></div></div>
+</div>
+
+</main>
+
+<footer style="max-width:900px;margin:36px auto 0;padding:16px 20px 40px;border-top:1px solid #e7dfd2;font-size:.76rem;color:#6e6a64;line-height:1.8">
+  <p>🐣 本页面仅作韩语学习用途；歌词版权归原作者及唱片公司所有。</p>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<!-- SECTION: script -->
+<script>
+(function(){
+  /* SECTION: egg wallpaper */
+  var wall=document.getElementById('wall');
+  var eggs=[
+    [5,8,26,.10,-10,'😊'],[66,12,20,.08,12,'☀️'],[28,16,16,.07,-6,'🐣'],[85,20,28,.09,10,'😊'],
+    [12,33,22,.08,6,'🦋'],[54,29,16,.07,-12,'🌈'],[78,37,18,.08,4,'😊'],[7,48,28,.09,-8,'☀️'],
+    [42,45,16,.07,14,'🦋'],[63,51,24,.08,-10,'😊'],[22,58,18,.07,12,'🐣'],[89,55,16,.07,-4,'🌈'],
+    [14,69,26,.09,10,'☀️'],[48,66,14,.06,-14,'😊'],[74,73,22,.08,6,'🦋'],[5,79,16,.07,-8,'🐣'],
+    [33,84,24,.08,14,'😊'],[61,88,18,.07,-6,'☀️'],[84,91,26,.09,8,'🌈'],[18,93,14,.06,10,'🦋'],
+    [45,95,22,.07,-10,'😊'],[71,97,16,.06,12,'🐣']
+  ];
+  eggs.forEach(function(e){
+    var s=document.createElement('span');
+    s.textContent=e[5];
+    s.style.left=e[0]+'%'; s.style.top=e[1]+'%';
+    s.style.fontSize=e[2]+'px'; s.style.opacity=e[3];
+    s.style.transform='rotate('+e[4]+'deg')';
+    wall.appendChild(s);
+  });
+
+  /* SECTION: storage */
+  var KEY='yena-smiley-stars-v1';
+  var rows=[].slice.call(document.querySelectorAll('.row'));
+  var secs=[].slice.call(document.querySelectorAll('.sec'));
+  var chk=document.getElementById('fstar');
+  var cnt=document.getElementById('cnt');
+  var empty=document.getElementById('emptystar');
+  var store={};
+  function load(){ try{ var v=localStorage.getItem(KEY); if(v){store=JSON.parse(v)||{};} }catch(e){ store={}; } }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){} }
+
+  /* SECTION: toast */
+  var toast=document.getElementById('toast'),tt=null;
+  function say(msg){ toast.textContent=msg; toast.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){toast.classList.remove('show')},1400); }
+
+  /* SECTION: render state */
+  function paint(){
+    var n=0;
+    rows.forEach(function(r){
+      var on=store[r.id]==='1';
+      r.setAttribute('data-star',on?'1':'0');
+      var btn=r.querySelector('.star-btn');
+      if(btn){ btn.setAttribute('aria-pressed',on?'true':'false'); }
+      if(on){ n++; }
+    });
+    cnt.textContent='⭐ 已标 '+n+' / 共 '+rows.length+' 句';
+    applyFilter();
+  }
+  function applyFilter(){
+    var only=chk.checked;
+    document.body.classList.toggle('onlystar',only);
+    var vis=0;
+    rows.forEach(function(r){
+      var on=store[r.id]==='1';
+      r.classList.toggle('hide',only&&!on);
+      if(!(only&&!on)){ vis++; }
+    });
+    empty.classList.toggle('show',only&&vis===0);
+    secs.forEach(function(s){
+      var has=false;
+      rows.forEach(function(r){
+        var sec=null;
+        var p=r.previousElementSibling;
+        while(p){ if(p.classList&&p.classList.contains('sec')){sec=p;break;} p=p.previousElementSibling; }
+        if(sec===s&&!r.classList.contains('hide')){ has=true; }
+      });
+      s.classList.toggle('hidesec',only&&!has);
+    });
+  }
+
+  /* SECTION: interactions */
+  rows.forEach(function(row){
+    var head=row.querySelector('.head');
+    var btn=row.querySelector('.star-btn');
+    var rr=row.querySelector('.rr');
+    head.addEventListener('click',function(e){
+      if(e.target===btn||btn.contains(e.target)){ return; }
+      row.classList.toggle('open');
+    });
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=store[row.id]!=='1';
+      store[row.id]=on?'1':'0'; save();
+      btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+      paint();
+      say(on?'⭐ 已收藏这一句':'☆ 已取消收藏');
+    });
+    rr.addEventListener('click',function(e){
+      e.stopPropagation();
+      var t=rr.textContent;
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(function(){ say('📋 已复制：'+t); },
+          function(){ say('⚠️ 复制失败，可长按手动选择'); });
+      }else{ say('📋 '+t); }
+    });
+  });
+  chk.addEventListener('change',applyFilter);
+  document.getElementById('expandall').addEventListener('click',function(){
+    var anyClosed=rows.some(function(r){ return !r.classList.contains('open')&&!r.classList.contains('hide'); });
+    rows.forEach(function(r){ if(!r.classList.contains('hide')){ r.classList.toggle('open',anyClosed); } });
+  });
+
+  load(); paint();
+})();
+</script>
+</body>
+</html>
