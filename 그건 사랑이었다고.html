@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그건 사랑이었다고 · 歌词卡</title>
+<style>
+/* SECTION: base */
+*,*::before,*::after{box-sizing:border-box}
+:root{--paper:#faf5ec;--card:#fffdf8;--ink:#2c2a28;--sub:#6e6a64;--coral:#d95d3f;--coral-soft:#f3d9cf;--line:#e7dfd2;--star:#e8a800;--accent-bg:#fdf3e7;--zh:#7a7468}
+html{scroll-behavior:smooth;background:var(--paper)}
+body{margin:0;background:transparent;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;line-height:1.6}
+.kr{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+header,main,footer{position:relative;z-index:1}
+/* SECTION: wallpaper */
+#wall{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#wall span{position:absolute;user-select:none}
+/* SECTION: header */
+header{padding:26px 4px 6px}
+.backline{font-size:.82rem;margin:0 0 8px}
+.backline a{color:var(--coral);text-decoration:none}
+h1{margin:0;font-size:clamp(1.35rem,4.5vw,2rem);letter-spacing:.5px}
+h1 .en{color:var(--coral)}
+.meta{margin:10px 0 0;color:var(--sub);font-size:.85rem}
+.meta b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:.85rem;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,var(--sub))}
+.chip:hover{border-color:var(--c,#999)}
+button.chip{cursor:pointer;font:inherit}
+/* SECTION: toolbar */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:18px 0 8px;padding:12px 14px;background:var(--accent-bg);border:1px solid var(--line);border-radius:12px;font-size:.85rem;color:var(--sub)}
+.toolbar label{display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--ink);user-select:none}
+.toolbar input[type=checkbox]{width:18px;height:18px;accent-color:var(--coral);cursor:pointer}
+.count{margin-left:auto;font-weight:700;color:var(--coral)}
+.legend{margin:8px 4px 20px;font-size:.79rem;color:var(--sub)}
+.key{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px -1px 10px;border:1px solid rgba(0,0,0,.08)}
+.k-word{background:#fbe7c9}.k-part{background:#d9e6f2}.k-tail{background:#e8ddf1}
+#emptystar{display:none;margin:14px 4px;padding:14px;border:1px dashed var(--line);border-radius:12px;background:var(--card);color:var(--sub);font-size:.86rem;text-align:center}
+body.onlystar #emptystar.show{display:block}
+/* SECTION: section heading */
+.sec{margin:30px 4px 10px;display:flex;align-items:baseline;gap:10px}
+.sec h2{margin:0;font-size:1.05rem;color:var(--c,var(--coral));white-space:nowrap}
+.sec span{font-size:.78rem;color:var(--sub)}
+.sec::after{content:"";flex:1;height:1px;background:var(--line);align-self:center;min-width:20px}
+.sec.hidesec{display:none}
+main{max-width:900px;margin:0 auto;padding:0 16px 64px}
+[data-sec=v1]{--c:#4a7fa5}
+[data-sec=pre]{--c:#c07a9a}
+[data-sec=chorus]{--c:#d95d3f}
+[data-sec=v2]{--c:#8a5fa8}
+[data-sec=bridge]{--c:#4a9a92}
+[data-sec=final]{--c:#b08a2e}
+[data-sec=outro]{--c:#5c9e63}
+/* SECTION: rows */
+.row{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:12px;margin:8px 0;position:relative}
+.row.hide{display:none}
+.row::after{content:"";position:absolute;left:-4px;top:10%;bottom:10%;width:4px;border-radius:4px;background:var(--star);opacity:0;transition:opacity .2s}
+.row[data-star="1"]::after{opacity:.85}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.92fr) 40px 40px;gap:8px;align-items:center;width:100%;border:0;background:none;padding:10px 10px 10px 14px;text-align:left;font:inherit;color:inherit}
+.head:hover{background:#fbf6ee}
+.kcol{display:flex;gap:8px;align-items:baseline;min-width:0}
+.idx{font-size:.72rem;color:var(--sub);flex:none;font-variant-numeric:tabular-nums}
+.krline{font-weight:700;font-size:1.02rem;color:#2e2b27;word-break:keep-all;overflow-wrap:anywhere}
+.rr{font-size:.8rem;color:#8a8378;font-family:ui-monospace,Consolas,"Courier New",monospace;overflow-wrap:anywhere;min-width:0;cursor:copy;background:#f3ede2;border-radius:6px;padding:2px 7px;border:1px solid #e6ddcc;justify-self:start;max-width:100%}
+.rr:hover{background:#ece3d2;border-color:#d8cbb4}
+.zh{font-size:.86rem;color:var(--zh);min-width:0}
+.star-btn{width:40px;height:40px;border:0;background:none;border-radius:9px;color:#cfc6b6;font-size:1.3rem;line-height:1;cursor:pointer;padding:0}
+.star-btn:hover{background:#f3ead9}
+.row[data-star="1"] .star-btn{color:var(--star)}
+.star-btn.pop{animation:starpop .34s ease}
+@keyframes starpop{0%{transform:scale(1)}40%{transform:scale(1.45) rotate(12deg)}100%{transform:scale(1)}}
+.chev{width:30px;height:30px;margin:5px;border-radius:50%;background:var(--accent-bg);color:var(--coral);display:flex;align-items:center;justify-content:center;font-size:.95rem;transition:transform .22s;justify-self:end;flex:none}
+.row.open .chev{transform:rotate(90deg)}
+/* SECTION: detail card */
+.detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.row.open .detail{grid-template-rows:1fr}
+.detail-in{overflow:hidden;min-height:0}
+.dbody{padding:14px 16px 16px;border-top:1px dashed var(--line)}
+.detail h3{margin:12px 0 6px;font-size:.85rem;color:var(--c,var(--coral))}
+.detail h3:first-child{margin-top:0}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 12px}
+.dcell{border-radius:9px;padding:8px 10px;min-width:0;border:1px solid}
+.dcell b{display:block;font-size:1rem;font-weight:700;color:#2e2b27;margin-bottom:3px;word-break:keep-all}
+.dcell i{font-style:normal;color:var(--sub);font-size:.77rem}
+.dcell.c-word{background:#fdf3e0;border-color:#eeddc0}
+.dcell.c-part{background:#e9f0f7;border-color:#d4e0ec}
+.dcell.c-tail{background:#efe7f4;border-color:#ddcfe8}
+.detail ul{margin:4px 0 8px;padding-left:1.3em;font-size:.86rem}
+.detail li{margin:5px 0}
+.pron{background:#eef3ee;border:1px solid #d9e3d9;border-radius:9px;padding:8px 11px;font-size:.81rem;color:#33502f;margin:6px 0}
+.tag{display:inline-block;background:var(--coral-soft);color:#8c3a20;border-radius:5px;padding:1px 7px;font-size:.74rem;margin-right:5px;font-weight:600}
+/* SECTION: toast */
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#33302b;color:#fff;padding:9px 18px;border-radius:999px;font-size:.83rem;opacity:0;pointer-events:none;transition:.25s;z-index:5}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:680px){
+.head{grid-template-columns:minmax(0,1fr) 40px 40px;row-gap:3px;padding-right:8px}
+.head .kcol,.rr,.zh{grid-column:1}
+.chev{grid-row:1;grid-column:2;align-self:center}
+.head .star-btn{grid-row:1;grid-column:3}
+.zh{padding-right:4px}
+}
+</style>
+</head>
+<body>
+
+<div id="wall" aria-hidden="true"></div>
+
+<!-- SECTION: header -->
+<header>
+  <p class="backline"><a href="index.html">← 返回歌单</a></p>
+  <h1>🌙 <span class="en">It was love</span>（그건 사랑이었다고）</h1>
+  <p class="meta">🎵 <b>YENA（최예나）</b> · 第 3 张单曲专辑《네모네모 NEMONEMO》收录曲（2024.09.30）· 作词 진리（Full8loom）／네이슨（NATHAN）· 抒情回忆曲 · 歌词来源：genie（经 colorcodedlyrics 全文核实）× lyricfind × bugs 交叉核对</p>
+  <nav class="chips" aria-label="段落导航">
+    <a class="chip" href="#sec-v1" data-sec="v1">🌫️ Verse 1</a>
+    <a class="chip" href="#sec-pre" data-sec="pre">🪟 Pre-Chorus</a>
+    <a class="chip" href="#sec-chorus" data-sec="chorus">💔 Chorus</a>
+    <a class="chip" href="#sec-v2" data-sec="v2">🎧 Verse 2</a>
+    <a class="chip" href="#sec-bridge" data-sec="bridge">🥀 Bridge</a>
+    <a class="chip" href="#sec-final" data-sec="final">🔁 Final Chorus</a>
+    <a class="chip" href="#sec-outro" data-sec="outro">🕰️ Outro</a>
+  </nav>
+  <div class="toolbar">
+    <label><input type="checkbox" id="fstar">⭐ 只看我标的句</label>
+    <button class="chip" type="button" id="expandall" style="--c:#8a8378">📖 全部展开 / 收起</button>
+    <span class="count" id="cnt">已标 0 句</span>
+  </div>
+  <p class="legend">📋 点击行右侧 <b>★</b> 收藏这句（存本机浏览器）· 点击灰色罗马音可直接复制 · 展开后：逐块拆解 <span class="key k-word"></span>词块 <span class="key k-part"></span>助词 <span class="key k-tail"></span>词尾 ＋ 词汇语法＋发音 ｜ 本曲是全站第一首<b>抒情慢歌</b>：반말 独白体，核心语法是过去回忆体 <b>-던 / -았·었던</b> 🌙</p>
+  <div id="emptystar">还没有收藏任何句子 🌙 —— 点一行右侧的 ★ 就能把它加进来。</div>
+</header>
+
+<main>
+
+<!-- SECTION: verse1 -->
+<div class="sec" id="sec-v1" data-sec="v1"><h2>🌫️ Verse 1</h2><span>错过一切的日常</span></div>
+<div class="row" id="c1" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">01</span><span class="krline kr">늘 다를 게 없는 내 하루</span></span>
+    <span class="rr">neul dareul ge eopneun nae haru</span><span class="zh">每天都没什么不同的一天</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">늘</b><i>总是、天天（固有词副词）</i></div>
+      <div class="dcell c-word"><b class="kr">다를 게 없다</b><i>没什么不同的（게=것이 缩略）</i></div>
+      <div class="dcell c-part"><b class="kr">내</b><i>나의 缩略"我的"</i></div>
+      <div class="dcell c-word"><b class="kr">하루</b><i>一天（固有词）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-ㄹ 게 없다</b> = 没有可…的东西：다를 게 없다"没有可不同之处"→"没什么两样"。게 = 것이 的口语缩略。</li>
+      <li>复现词：<b class="kr">하루</b>（《364》"하루만 딱 엄마랑 놀고"的 하루）；내 = 나의（《364》"너와 내"）。</li>
+      <li>늘 与《네모네모》"예나 지금이나"的"一直以来"是同一片语义场，这里换成丧版的"日复一日"。</li>
+    </ul>
+    <p class="pron">🔊 发音：늘 [늘]；없는 [업는]（ㄹ 脱落读紧音）；하루 [하루]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c2" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">02</span><span class="krline kr">반쯤 감은 눈을 떠 보면</span></span>
+    <span class="rr">banjjum gameun nuneul tteo bomyeon</span><span class="zh">半睁着眼醒来一看</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">반쯤</b><i>一半左右（반=半 + 쯤"大约"）</i></div>
+      <div class="dcell c-word"><b class="kr">감은</b><i>闭着的（감다 + -ㄴ 定语）</i></div>
+      <div class="dcell c-word"><b class="kr">눈을 떠 보다</b><i>试着睁开眼睛看看</i></div>
+      <div class="dcell c-tail"><b class="kr">-면</b><i>…的话（条件）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-아/어 보다</b> = 试着做某事：떠 보면 = "睁开看看的话"。《364》"봐도 봐도"是它的让步用法，这里是尝试用法。</li>
+      <li><b class="kr">-ㄴ</b> 定语形：감은 눈"闭着的眼睛"；眼睛눈、半闭 反义开뜨다/열다。</li>
+      <li>复现词缀 <b class="kr">-쯤</b>（《364》"일주일에 7일쯤"的"大概"），接数量词。</li>
+    </ul>
+    <p class="pron">🔊 发音：반쯤 [밤쯈]（ㄴ+ㅉ 读 [밤]；쯤 单字 [쯈]）；떠 보면 [떠보면]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c3" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">03</span><span class="krline kr">두어 정거장 지나쳐</span></span>
+    <span class="rr">du-eo jeonggeojang jinachyeo</span><span class="zh">坐过了两三个站</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">두어</b><i>两三个（约数）</i></div>
+      <div class="dcell c-word"><b class="kr">정거장</b><i>车站（停车场）</i></div>
+      <div class="dcell c-word"><b class="kr">지나치다</b><i>经过、错过</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>汉字词：<b class="kr">정거장</b> = 停車場（车站、地铁站）。量词"站"也用 정거장，두어 정거장 = 两三站。</li>
+      <li><b class="kr">지나치다</b> = 지나가다"过去" + 치다 构成的"路过、错过"，本曲反复出现的核心动词（下一句还有一次）。</li>
+      <li>这里省略了 -어（지나쳐[서/버려]），歌词里常见"停格"式收尾，画面感强。</li>
+    </ul>
+    <p class="pron">🔊 发音：두어 [두:어]；정거장 [정거장]；지나쳐 [지나쳐]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c4" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">04</span><span class="krline kr">아차 하는 매일</span></span>
+    <span class="rr">acha haneun maeil</span><span class="zh">每天都"哎呀"一声的每一天</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">아차</b><i>哎呀！（恍然/失误时的感叹）</i></div>
+      <div class="dcell c-word"><b class="kr">하다</b><i>发出（某声）、做</i></div>
+      <div class="dcell c-tail"><b class="kr">-는</b><i>现在定语词尾</i></div>
+      <div class="dcell c-word"><b class="kr">매일</b><i>每天（每日）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">아차</b> 复现：《退사할게여》"아차 하고 네 우산은 놓고 올걸"里它是"哎呀一声（回过神来）"，这里名词化成"每天都在'哎呀'中度过"——错过感贯穿两首歌。</li>
+      <li><b class="kr">-는</b> 现在时定语：하는 매일"发生着哎呀的每一天"，把感叹变成日常节奏。</li>
+      <li>汉字词：<b class="kr">매일</b> = 每日；与《364》"왜 매일 넌 봐도 봐도"同一个 매일。</li>
+    </ul>
+    <p class="pron">🔊 发音：아차 [아차]；하는 [하느];  매일 [매일]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c5" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">05</span><span class="krline kr">언제부터였을까</span></span>
+    <span class="rr">eonjebuteoyeosseulkka</span><span class="zh">是从什么时候开始的呢</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">언제</b><i>什么时候</i></div>
+      <div class="dcell c-part"><b class="kr">부터</b><i>从…起</i></div>
+      <div class="dcell c-tail"><b class="kr">-였을까</b><i>会是…的吧（过去+自问）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-(으)ㄹ까</b> 复现：《네모네모》"친구가 될 수 있을까"的同款<b>自问独白</b>语尾；这里叠了 -았/었- 过去时 → "会是从什么时候开始的来着"。</li>
+      <li>언제부터 = 从何时起；였다 是 이다（是）的过去式，整句省略了"这一切"的主语，更轻更恍惚。</li>
+      <li>《364》"언제 어디든 Always with me" 的 언제，这里换成追问式用法。</li>
+    </ul>
+    <p class="pron">🔊 发音：언제 [언제]；였을까 [여쓸까]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c6" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">06</span><span class="krline kr">어제와 다른 하늘의 색과</span></span>
+    <span class="rr">eojewa dareun haneur-e saekkwa</span><span class="zh">和昨天不一样的天空的颜色</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">어제</b><i>昨天</i></div>
+      <div class="dcell c-part"><b class="kr">와</b><i>和…（与格）</i></div>
+      <div class="dcell c-word"><b class="kr">하늘</b><i>天空（固有词）</i></div>
+      <div class="dcell c-word"><b class="kr">색</b><i>颜色（色）</i></div>
+      <div class="dcell c-part"><b class="kr">과</b><i>和…（与格）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">-와/과</b> = "和"：元音后 -와、辅音后 -과（어제<b>와</b>／색<b>과</b>），对应口语更常见的 -랑/이랑（《364》"엄마랑"）。</li>
+      <li>⚠️ <b class="kr">하늘</b> 是<b>固有词</b>，别当汉字词拆；同类陷阱还有 세상·마음·눈물。色 = 색（色）是汉字词。</li>
+      <li><b class="kr">다른</b> = 다르다（不同）+ -ㄴ 定语；어제와 다른 하늘"与昨不同的天空"——细节里全是"错过"。</li>
+    </ul>
+    <p class="pron">🔊 发音：어제와 [어:저와]；하늘의 [하늘의/하느러이]；색과 [색꽈]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c7" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">07</span><span class="krline kr">바람의 냄새 같은 걸</span></span>
+    <span class="rr">barame naemsae gateun geol</span><span class="zh">还有风的味道之类的</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">바람</b><i>风（固有词）</i></div>
+      <div class="dcell c-word"><b class="kr">냄새</b><i>气味（固有词）</i></div>
+      <div class="dcell c-tail"><b class="kr">-ㄴ/는 같은</b><i>像…之类的</i></div>
+      <div class="dcell c-part"><b class="kr">걸</b><i>= 것을（宾格缩略）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">-ㄴ/는 것 같다</b> 的定语化用法：<b class="kr">같은 걸</b>"像…之类东西"，列举时收尾（《364》"적당할걸"的 걸=것 同一个东西）。</li>
+      <li>⚠️ 名词 + <b class="kr">의</b>：바람<b>의</b> 냄새"风的气味"；의 在口语常弱化成 [에]。</li>
+      <li>气味 냄새 是固有词；同类感官词：맛（味道）·소리（声音，Outro 还会见到）。</li>
+    </ul>
+    <p class="pron">🔊 发音：바람의 [바래]／[바람의]；냄새 [냄새]；같은 [가튼]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c8" data-sec="v1">
+  <div class="head">
+    <span class="kcol"><span class="idx">08</span><span class="krline kr">모른 채 지나쳐 버린 게</span></span>
+    <span class="rr">moreun chae jinachyeo beorin ge</span><span class="zh">都在不知不觉间错过了</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">모른 채</b><i>在不知道的状态下</i></div>
+      <div class="dcell c-word"><b class="kr">지나쳐 버리다</b><i>就这么错过了</i></div>
+      <div class="dcell c-tail"><b class="kr">-ㄴ 게</b><i>…这件事（= -ㄴ 것이）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 本曲两大核心语法同框：<b class="kr">-(으)ㄴ 채</b>"保持着…的状态"（모른 채 = 不知情地）＋ <b class="kr">-아/어 버리다</b>"…掉了"（带无可挽回的遗憾）。</li>
+      <li><b class="kr">알다</b>（知道）→ 否定 <b class="kr">모르다</b>：모른 채"不知道地"，比 안 하고 更书面更有诗意。</li>
+      <li>지나치다 第三次出现（c3）——Verse 1 用同一个动词把"坐过站/错过日常/错过你"串成暗线。</li>
+    </ul>
+    <p class="pron">🔊 发音：모른 [모른]；버린 [버린]（ㅓ 不弱读）；-ㄴ 채 [채]。</p>
+  </div></div></div>
+</div>
+
+
+<!-- SECTION: pre -->
+<div class="sec" id="sec-pre" data-sec="pre"><h2>🪟 Pre-Chorus</h2><span>当时望着窗外的你和我</span></div>
+<div class="row" id="c9" data-sec="pre">
+  <div class="head">
+    <span class="kcol"><span class="idx">09</span><span class="krline kr">문득 궁금해</span></span>
+    <span class="rr">mundeuk gunggeumhae</span><span class="zh">忽然很好奇</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">문득</b><i>忽然、猛地（固有词副词）</i></div>
+      <div class="dcell c-word"><b class="kr">궁금하다</b><i>好奇、想知道</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">문득</b> 是本曲"回忆开关"专用副词，Verse 2 还会再出现一次（문득 들려오면）；它一出现，句子就从"平淡日常"切进"突然想起你"。</li>
+      <li>궁금하다 = 因想知道而好奇；对比 알고 싶다（想知道某具体事）。歌词里 -아/어 结尾（궁금해）是 반말 现在时收句。</li>
+    </ul>
+    <p class="pron">🔊 发音：문득 [문득]（收音 -ㄱ 词末不爆破）；궁금해 [궁금해]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c10" data-sec="pre">
+  <div class="head">
+    <span class="kcol"><span class="idx">10</span><span class="krline kr">아무 말 없이 창밖을 바라보던</span></span>
+    <span class="rr">amu mal eopsi changbakkeul barabodeon</span><span class="zh">那个一言不发望着窗外的（你和我）</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">아무 말</b><i>任何话（아무+名词=无论哪个）</i></div>
+      <div class="dcell c-tail"><b class="kr">없이</b><i>没有…地（없다+이 副词化）</i></div>
+      <div class="dcell c-word"><b class="kr">창밖</b><i>窗外（창+밖 复合）</i></div>
+      <div class="dcell c-word"><b class="kr">바라보다</b><i>凝视、望着</i></div>
+      <div class="dcell c-tail"><b class="kr">-던</b><i>过去回忆定语</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐⭐ 本曲灵魂语法 <b class="kr">-던</b> 首次登场：바라보<b>던</b>（그 사람）= "当时一直望着窗外的（那个人）"。它把镜头拉回过去，且暗示"现在不再如此"。中文只能靠"当时／曾经"，韩语焊在动词尾巴上。</li>
+      <li><b class="kr">아무 + 名词 + 없이</b> = 一句话也没有地；아무 需搭配否定语境（아무 말도 안 했다 也是这套）。</li>
+      <li>复现：<b class="kr">밖</b>（《SMARTPHONE》"집 밖은 위험해"的 밖）；창 对应汉字"窓"。</li>
+      <li>句尾故意悬空（-던 后省略名词中心语），接下一句 (너와 나) 才落地——回忆里"你和我"共享这个画面。</li>
+    </ul>
+    <p class="pron">🔊 发音：없이 [업씨]；창밖을 [창박쓸]；바라보던 [바라보던]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c11" data-sec="pre">
+  <div class="head">
+    <span class="kcol"><span class="idx">11</span><span class="krline kr">너와 나</span></span>
+    <span class="rr">neowa na</span><span class="zh">（你和我）</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-part"><b class="kr">와</b><i>和…（与格，接元音）</i></div>
+      <div class="dcell c-word"><b class="kr">너 / 나</b><i>你 / 我（人称代词）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">너와 나</b> 是书面/抒情体搭配；口语日常更常说 너랑 나（《364》"다 너랑 있을래"）。</li>
+      <li>这句是括号和声，副歌与 Verse 2 各出现一次，是全曲"回忆对象"的锚点。</li>
+    </ul>
+    <p class="pron">🔊 发音：너와 [너와]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c12" data-sec="pre">
+  <div class="head">
+    <span class="kcol"><span class="idx">12</span><span class="krline kr">기억나?</span></span>
+    <span class="rr">gieokna?</span><span class="zh">还记得吗？</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">기억나다</b><i>想起来、记得</i></div>
+      <div class="dcell c-tail"><b class="kr">-나?</b><i>疑问词尾（반말）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">-나</b> 是亲密／自言自语式疑问（-니 更撒娇、-습니까 最敬）；"기억나?"轻轻一问，是回忆曲里最常用的一句。</li>
+      <li>汉字词：<b class="kr">기억</b> = 記憶；기억하다（记得）vs <b class="kr">기억나다</b>（想起来·记忆自动浮现，主语是"记忆"）。</li>
+      <li>同类"浮现"结构：생각나다（想起）、떠오르다（涌上）——Outro 的 들려오다 也是同一套"自己传来"的方向感。</li>
+    </ul>
+    <p class="pron">🔊 发音：기억 [기억]；나 [나]。</p>
+  </div></div></div>
+</div>
+
+
+<!-- SECTION: chorus -->
+<div class="sec" id="sec-chorus" data-sec="chorus"><h2>💔 Chorus</h2><span>那都是爱过的证明</span></div>
+<div class="row" id="c13" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">13</span><span class="krline kr">너를 만난다면</span></span>
+    <span class="rr">neoreul mannandamyeon</span><span class="zh">如果能再见到你</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">만나다</b><i>见面</i></div>
+      <div class="dcell c-tail"><b class="kr">-(ㄴ)다면</b><i>如果…的话（假设）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-(ㄴ)다면</b> = 比 -면 更强调"假设"的"如果…的话"：만난다면"倘若能再见"。暗示这个假设未必成立——抒情曲的痛感就在这里。</li>
+      <li>《364》"함께면 적당할걸"用的是 -면（普通条件）；对比体会 -다면 的距离感。</li>
+      <li>宾格 를 接너 → 너를；만나다 词干 + -ㄴ다면。</li>
+    </ul>
+    <p class="pron">🔊 发音：만난다면 [만난다면]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c14" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">14</span><span class="krline kr">무슨 말을 할까</span></span>
+    <span class="rr">museun mareul halkka</span><span class="zh">该说些什么才好呢</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">무슨</b><i>什么（무엇+ㄴ）</i></div>
+      <div class="dcell c-word"><b class="kr">말</b><i>话（固有词）</i></div>
+      <div class="dcell c-tail"><b class="kr">-ㄹ까</b><i>…好吗／该…吗（自问）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">무슨</b> = 무엇 的缩略 + ㄴ 定语，"什么样的"；무슨 말이나 = 随便说点什么。</li>
+      <li>⭐ <b class="kr">-ㄹ까</b> 第三次复现（c5 ／《네모네모》"될 수 있을까"），已形成"自问独白"的听觉签名。</li>
+      <li>말 是固有词，与汉字"末／勿"无关；말하다 = 说话、말 = 话语。</li>
+    </ul>
+    <p class="pron">🔊 发音：무슨 [무슨]；할까 [할까]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c15" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">15</span><span class="krline kr">미안해 고마워</span></span>
+    <span class="rr">mianhae gomaweo</span><span class="zh">对不起，谢谢你</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">미안하다</b><i>抱歉（未安）</i></div>
+      <div class="dcell c-word"><b class="kr">고맙다</b><i>感谢（ㅂ 不规则）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">고맙다</b> 的 ㅂ 不规则：고맙 + 어 → <b>고마워</b>（ㅂ→우）。同类：맵다→매워、어렵다→어려워。</li>
+      <li>미안하다 来自汉字"未安"，日常道歉首选；更郑重的"对不起"是 죄송하다（与《最讨厌善良这句话》的 죄 同语义场）。</li>
+      <li>两句都是 반말 结尾 -해 ／ -워（-아요/-어요 缩略）——对已经不能当面说的人讲。</li>
+    </ul>
+    <p class="pron">🔊 发音：미안해 [미안해]；고마워 [고마워]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c16" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">16</span><span class="krline kr">그런 말 따위야 흔하잖아</span></span>
+    <span class="rr">geureon mal ttawiya heunhajana</span><span class="zh">那种话谁不会说嘛</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">그런</b><i>那样的（그+ㄴ）</i></div>
+      <div class="dcell c-part"><b class="kr">따위</b><i>…之类（带轻视）</i></div>
+      <div class="dcell c-word"><b class="kr">흔하다</b><i>常见、稀松平常</i></div>
+      <div class="dcell c-tail"><b class="kr">-잖아</b><i>不是…嘛</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-잖아</b> 复现：《最讨厌善良这句话》"앞뒤 안 맞잖아"同款，表"明明如此"。这里 흔하잖아 = "不是很常见嘛（说了也不值一提）"。</li>
+      <li><b class="kr">따위</b> = "…之流／那种东西"，把道歉和道谢一起贬低——正是这首歌的矛盾点：话廉价，感情不廉价。</li>
+      <li>지시三分法：이런／그런／저런（《364》"이런 결말일 거라면"的 이런）；그런 指"我们都心知肚明的那种"。</li>
+    </ul>
+    <p class="pron">🔊 发音：그런 [그런]；따위야 [따위야]；흔하잖아 [흔하잖아]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c17" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">17</span><span class="krline kr">서툴렀던 것도</span></span>
+    <span class="rr">seotureotdeon geotdo</span><span class="zh">那些笨拙的时刻也是</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">서투르다</b><i>笨拙、不熟练</i></div>
+      <div class="dcell c-tail"><b class="kr">-았/었던</b><i>过去回忆定语</i></div>
+      <div class="dcell c-part"><b class="kr">것도</b><i>…也（것+도）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-았/었던</b> = -았/었-（过去）+ -ㄴ（定语），"当时曾经…的"。比 -던 更强调"那段已经过去的状态"，两者本曲交替使用形成回忆层次。</li>
+      <li>서투르다 是 ㅡ 脱落不规则：서투르 + 었 → 서툴렀。</li>
+      <li>도 = "也"：笨拙的（那些）、没能坦率的（那些）、松开的手（那些）——全被"그건 사랑이었다고"一句话接住。</li>
+    </ul>
+    <p class="pron">🔊 发音：서툴렀던 [서툴렀떤]；것도 [것도]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c18" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">18</span><span class="krline kr">솔직하지 못해서</span></span>
+    <span class="rr">soljikhaji mothaeseo</span><span class="zh">因为没能坦率</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">솔직하다</b><i>坦率（率直）</i></div>
+      <div class="dcell c-tail"><b class="kr">-지 못하다</b><i>没能做到…</i></div>
+      <div class="dcell c-tail"><b class="kr">-아서</b><i>因为…（原因）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-지 못하다</b> = 能力／客观上做不到的否定，比 안 更强调"想做到但没做到"——这首歌的遗憾全部由它承载。</li>
+      <li>《364》"꾹 참을래도 <b>못 참아</b>"的 못 是同一个"没能"；-지 못하다 是其完整句式版。</li>
+      <li>汉字词：솔직 = 率直；原因词尾 -아/어서 表"因为"，不能用于命令／共动句。</li>
+    </ul>
+    <p class="pron">🔊 发音：솔직하지 [솔찌카치]；못해서 [모택서]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c19" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">19</span><span class="krline kr">놓친 그 손도</span></span>
+    <span class="rr">notchin geu sondo</span><span class="zh">还有松开的那只手</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">놓치다</b><i>错失、松手没抓住</i></div>
+      <div class="dcell c-word"><b class="kr">손</b><i>手（固有词）</i></div>
+      <div class="dcell c-tail"><b class="kr">-ㄴ</b><i>过去／完成定语</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">놓다</b> 家族复现：《퇴사할게여》"네 우산은 <b>놓고</b> 올걸"= 放下伞；这里是 <b>놓치다</b> = 该抓没抓住，一字之差从"留下"变成"错失"。</li>
+      <li>놓친 = 놓치다 的过去定语形（-ㄴ）："松开的那只手"——全曲最具体的告别画面。</li>
+      <li>⚠️ 손 是固有词，后接辅音作收音时读 [싼]（손등 [손뜽]）；汉字"手"作 수 另成系统。</li>
+    </ul>
+    <p class="pron">🔊 发音：놓친 [농찐]；손도 [손도]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c20" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">20</span><span class="krline kr">그건 사랑이었다고</span></span>
+    <span class="rr">geugeon sarangieotdago</span><span class="zh">那，就是爱过啊</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-part"><b class="kr">그건</b><i>= 그것이 那件事（缩略）</i></div>
+      <div class="dcell c-word"><b class="kr">사랑</b><i>爱（固有词）</i></div>
+      <div class="dcell c-tail"><b class="kr">-었- + -다고</b><i>过去 + 引用</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐⭐ 标题句，两层语法叠加：<b class="kr">-았/었-</b>（사랑이<b>었</b>다 = 曾经是爱）＋ <b class="kr">-다고</b>（引用："说那是爱"），省略了 말하다——"（我会）说'那曾是爱'"，给往事定性。</li>
+      <li><b class="kr">-다고</b> 引用复现：《SMARTPHONE》"외톨이라고 놀려대라지"、《退사할게여》"거라면"，同一套引用词尾；这里从"转述别人"升格为"宣判自己"。</li>
+      <li>⚠️ 사랑 是<b>固有词</b>，不是汉字词（爱情=애정 才对应汉字）；同类陷阱：마음、눈물、세상。</li>
+    </ul>
+    <p class="pron">🔊 发音：그건 [그건]；사랑이었다고 [사라니여다고]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c21" data-sec="chorus">
+  <div class="head">
+    <span class="kcol"><span class="idx">21</span><span class="krline kr">그렇게 말하고 싶어</span></span>
+    <span class="rr">geureoke malhago sipeo</span><span class="zh">我好想这样说</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-tail"><b class="kr">-게</b><i>副词化"…地"</i></div>
+      <div class="dcell c-word"><b class="kr">말하다</b><i>说</i></div>
+      <div class="dcell c-tail"><b class="kr">-고 싶다</b><i>想做…</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">그렇게</b> = "那样地"；-게 副词化复现：《364》"절대 없게"、《SMILEY》多处 -게，同一个"把描述变成副词"的开关。</li>
+      <li><b class="kr">-고 싶다</b> = 想做（动词）：말하고 싶어。与《364》"있을래"（意愿 -ㄹ래）的语气差：싶어 更内敛、带"说不出口"的张力。</li>
+      <li>副歌落点：所有 미안해／고마워，最终都想收进"그건 사랑이었다고"这一句。</li>
+    </ul>
+    <p class="pron">🔊 发音：그렇게 [그러케]；싶어 [싶어]。</p>
+  </div></div></div>
+</div>
+
+
+<!-- SECTION: verse2 -->
+<div class="sec" id="sec-v2" data-sec="v2"><h2>🎧 Verse 2</h2><span>会回来的歌与奇迹</span></div>
+<div class="row" id="c22" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">22</span><span class="krline kr">함께 듣던 그 노래들이</span></span>
+    <span class="rr">hamkke deutdeon geu noraedeuri</span><span class="zh">曾经一起听的那些歌</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">함께</b><i>一起</i></div>
+      <div class="dcell c-word"><b class="kr">듣다</b><i>听</i></div>
+      <div class="dcell c-tail"><b class="kr">-던</b><i>过去回忆定语</i></div>
+      <div class="dcell c-word"><b class="kr">노래</b><i>歌（固有词）</i></div>
+      <div class="dcell c-part"><b class="kr">-들이</b><i>复数（들+이 主格）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">듣던</b> = 듣다 + -던，第二次过去回忆定语："当时一起听着的（那些歌）"。看到 -던 就该条件反射"回忆滤镜"。</li>
+      <li>复现：<b class="kr">함께</b>（《364》"함께면 적당할걸"）；<b class="kr">-들이</b> 复数主格（《네모네모》"네모들"同类）。</li>
+      <li>⚠️ 노래 是固有词（歌曲=歌曲 才对应汉字）；歌的汉字音为 가，如歌曲 가곡。</li>
+    </ul>
+    <p class="pron">🔊 发音：듣던 [듣던]；노래들이 [노래들리]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c23" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">23</span><span class="krline kr">문득 들려오면</span></span>
+    <span class="rr">mundeuk deullyeomyeon</span><span class="zh">忽然传进耳朵的时候</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">문득</b><i>忽然（回忆开关）</i></div>
+      <div class="dcell c-word"><b class="kr">들려오다</b><i>（声音）传来</i></div>
+      <div class="dcell c-tail"><b class="kr">-면</b><i>…的时候／如果</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-아/어 오다</b> = 从别处朝"我"靠近并持续到现在：들려<b>오다</b>（听到）、보여오다（看起来）、날아오다（飞来）。与《퇴사할게여》"놓고 <b>올</b>걸"的 오다 是同一个"方向感"。</li>
+      <li>들리다 = 듣다 的被动／自动词（"被听到、听得见"），所以"들려오다"不是我去听，而是<b>声音自己找上我</b>——回忆不由人。</li>
+      <li>문득 第二次出现（c9），副词复现让两段主歌衔接成同一口气。</li>
+    </ul>
+    <p class="pron">🔊 发音：들려오면 [들려오면]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c24" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">24</span><span class="krline kr">되살아나 모든 게</span></span>
+    <span class="rr">doesarana modeun ge</span><span class="zh">一切都重新活了过来</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-tail"><b class="kr">되-</b><i>前缀"重新、再"</i></div>
+      <div class="dcell c-word"><b class="kr">살아나다</b><i>活过来、复苏</i></div>
+      <div class="dcell c-word"><b class="kr">모든</b><i>所有的（모다+ㄴ）</i></div>
+      <div class="dcell c-part"><b class="kr">게</b><i>= 것이 缩略</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 前缀 <b class="kr">되-</b> = 再、重新（《SMILEY》里 되돌리다、되풀이同类）：되 + 살아나다 = 되살아나다"重新活过来"。</li>
+      <li>살다 家族复现：《SMILEY》"한 번 사는 인생"的 살다 → 살아나다（活过来）→ 삶（人生，-ㅁ 名词化）。一个动词撑起三首卡。</li>
+      <li><b class="kr">모든</b> = 所有的（冠形词，只能修饰名词）；게 = 것이（《364》"잘해준 게 죄인 거라면"同款缩略）。</li>
+    </ul>
+    <p class="pron">🔊 发音：되살아나 [되살라나]；모든 [모든]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c25" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">25</span><span class="krline kr">가끔 상상해</span></span>
+    <span class="rr">gakkeum sangsanghae</span><span class="zh">偶尔会想象</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">가끔</b><i>偶尔、有时</i></div>
+      <div class="dcell c-word"><b class="kr">상상하다</b><i>想象（想像）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>频度副词三件套：<b class="kr">늘</b>（c1 总是）→ <b class="kr">매일</b>（c4 每天）→ <b class="kr">가끔</b>（偶尔）。本曲用频度词画出"从麻木到偶尔想起你"的曲线。</li>
+      <li>复现：가끔 也出现在《364》"막 가끔 난 외로워"；想象=想像 是标准的 ABAB 式叠字汉字词。</li>
+      <li>상상해 为 반말 现在时（-아/어 结尾），对"自己"说的轻声。</li>
+    </ul>
+    <p class="pron">🔊 发音：가끔 [가끔]（收音 ㄳ 读 [끔]）；상상해 [상상해]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c26" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">26</span><span class="krline kr">일어날지도 모르는 그런 기적</span></span>
+    <span class="rr">ieonallido moreuneun geureon gijeok</span><span class="zh">那种也许真会发生的奇迹</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">일어나다</b><i>发生、起身</i></div>
+      <div class="dcell c-tail"><b class="kr">-(으)ㄹ지도 모르다</b><i>也许、说不定</i></div>
+      <div class="dcell c-word"><b class="kr">기적</b><i>奇迹（奇蹟）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-(으)ㄹ지도 모르다</b> = "也不知道会不会…"，比 -ㄹ지 모른다 多一个 도，语气更软更犹豫；作定语时变 <b>-(으)ㄹ지도 모르는</b> + 名词。</li>
+      <li><b class="kr">일어나다</b> 双义："发生"与"站起来"（《退사할게여》"벌떡 일어난다"），这里取"发生"。</li>
+      <li>汉字词：기적 = 奇蹟；"奇迹般"→ 기적처럼（-처럼 = 像…一样）。</li>
+      <li>그런 第二次出现（c16），从"那种廉价的话"变成"那种奇迹"——同一个指示词，情绪完全反转。</li>
+    </ul>
+    <p class="pron">🔊 发音：일어날 [일어날]；모르는 [모르는]；기적 [기적]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c27" data-sec="v2">
+  <div class="head">
+    <span class="kcol"><span class="idx">27</span><span class="krline kr">한 번 더</span></span>
+    <span class="rr">han beon deo</span><span class="zh">再一次</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">한 번</b><i>一次（一番）</i></div>
+      <div class="dcell c-part"><b class="kr">더</b><i>再、更</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">한</b> = 汉字"一"在固有数量词里的读法（한 번一次／한 달一个月／한 명一位）；量词번 对应汉字"番"。</li>
+      <li>⭐ <b class="kr">한 번 더</b> = 再来一次，超高频口语；《SMILEY》"한 번 사는 인생"的 한 번 是"一生一次"，这里变"一次就好，再来一遍"。</li>
+      <li>副歌之后紧跟这句，是全曲最克制的贪心：不求永远，只求"한 번 더"。</li>
+    </ul>
+    <p class="pron">🔊 发音：한 번 [한 번]；더 [더]。</p>
+  </div></div></div>
+</div>
+
+
+<!-- SECTION: bridge -->
+<div class="sec" id="sec-bridge" data-sec="bridge"><h2>🥀 Bridge</h2><span>变得无趣的大人</span></div>
+<div class="row" id="c28" data-sec="bridge">
+  <div class="head">
+    <span class="kcol"><span class="idx">28</span><span class="krline kr">이내 고개를 젓고</span></span>
+    <span class="rr">inae gogaereul jeotgo</span><span class="zh">随即摇了摇头</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">이내</b><i>随即、不一会儿（固有词副词）</i></div>
+      <div class="dcell c-word"><b class="kr">고개를 젓다</b><i>摇头（固定搭配）</i></div>
+      <div class="dcell c-tail"><b class="kr">-고</b><i>动作先后"…之后"</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">고개를 젓다</b> = 摇头，韩国人"否定／算了"的招牌动作，字面是"摇（치다 类）头"。注意搭配是 고개를，不是 머리를。</li>
+      <li><b class="kr">-고</b> 表动作顺序："先摇头，再苦笑"，一句一帧的画面剪辑。</li>
+      <li>이내 与《네모네모》"어두컴컴"同为固有状态词族，语感偏书面，抒情曲常用。</li>
+    </ul>
+    <p class="pron">🔊 发音：고개를 [고개을/고게을]；젓고 [저고]（ㅅ 脱落：젓+고→저고）。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c29" data-sec="bridge">
+  <div class="head">
+    <span class="kcol"><span class="idx">29</span><span class="krline kr">쓰게 웃음 짓는</span></span>
+    <span class="rr">sseuge useum jinneun</span><span class="zh">苦涩地笑着的</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">쓰다</b><i>苦（味道／心情双关）</i></div>
+      <div class="dcell c-tail"><b class="kr">-게</b><i>副词化"…地"</i></div>
+      <div class="dcell c-word"><b class="kr">웃음(을) 짓다</b><i>露出笑容</i></div>
+      <div class="dcell c-tail"><b class="kr">-는</b><i>现在定语</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">짓다</b> = 造／做出表情：웃음을 짓다（笑）、표정을 짓다（做表情）、집을 짓다（盖房子）。同一个"从无到有做出来"。</li>
+      <li><b class="kr">쓰게</b> 是 ㅆ 紧音（쓰다"苦"+ -게），《SMILEY》"웃지 마"的웃다家族，这里从"笑"降级为"苦笑"。</li>
+      <li>-게 副词化第四次复现，已可当条件反射：形容词 + 게 → 副词。</li>
+    </ul>
+    <p class="pron">🔊 发音：쓰게 [쓰게]；웃음 [우심]（ㅌ 双收音遇元音：左ㄷ 后右ㅅ 前移，ㅌ→[ㅅ]）。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c30" data-sec="bridge">
+  <div class="head">
+    <span class="kcol"><span class="idx">30</span><span class="krline kr">이런 재미없는 어른이 돼 버린 난</span></span>
+    <span class="rr">ireon jaemieomneun eoreuni dwae beorin nan</span><span class="zh">变成这么无趣的大人的我</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">재미없다</b><i>没意思（재미+없다）</i></div>
+      <div class="dcell c-word"><b class="kr">어른</b><i>大人（固有词）</i></div>
+      <div class="dcell c-word"><b class="kr">돼다</b><i>= 되어다 变成</i></div>
+      <div class="dcell c-tail"><b class="kr">-아/어 버리다</b><i>…掉了（不可逆）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐⭐ 本曲核心语法 <b class="kr">-아/어 버리다</b> 第二次出现（c8 지나쳐 버린）：돼 <b>버린</b> = "已经变成了（回不去了）"。两处一个写"错过"，一个写"长大"，都是无可挽回。</li>
+      <li><b class="kr">돼다</b> = 되어다 的缩略（여→예→ㅕ），同类：가다→돼? 记住 되다 = 되+어 即可。</li>
+      <li><b class="kr">어른</b> 是固有词，对应小孩 아이；"大人样子"어른답다（-답다 = 像样，与《네모네모》-답다 同源）。</li>
+      <li>이런 第三次复现（《364》"이런 결말일 거라면"）——从"这种结局"到"这种无趣的大人"，自我指认。</li>
+    </ul>
+    <p class="pron">🔊 发音：재미없는 [재미업는]；어른이 [어느니/어른니]；돼 버린 [돼버린]；난 [난]。</p>
+  </div></div></div>
+</div>
+
+
+<!-- SECTION: final -->
+<div class="sec" id="sec-final" data-sec="final"><h2>🔁 Final Chorus</h2><span>只列新增句，其余同前一遍副歌</span></div>
+<div class="row" id="c31" data-sec="final">
+  <div class="head">
+    <span class="kcol"><span class="idx">31</span><span class="krline kr">하고 싶었던 말</span></span>
+    <span class="rr">hago sipeotdeon mal</span><span class="zh">那些当时就想说的话</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-tail"><b class="kr">-고 싶-</b><i>想做…</i></div>
+      <div class="dcell c-tail"><b class="kr">-었- + -던</b><i>过去 + 回忆定语</i></div>
+      <div class="dcell c-word"><b class="kr">말</b><i>话</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐⭐ 全曲语法密度最高的一句：<b class="kr">하고 싶다</b> 内部塞进 <b class="kr">-었- + -던</b> → 하고 싶<b>었던</b> 말 = "当时一直想说的（那些话）"。想、过去、回忆三层压在一个词尾链上。</li>
+      <li>与 c21 "말하고 싶어"（现在想说）形成对照：一遍副歌说"现在想说"，最后一遍说"当时就想说"——情绪推进全靠这个词尾变化。</li>
+      <li>西游戏法：-고 싶다 是可拆的句法结构（싶다 是形容词），所以能被时态和定语层层包裹；-ㄹ래 就不行。</li>
+    </ul>
+    <p class="pron">🔊 发音：하고 [하고]；싶었던 [싶떤]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c32" data-sec="final">
+  <div class="head">
+    <span class="kcol"><span class="idx">32</span><span class="krline kr">만으로 충분할 리 없잖아</span></span>
+    <span class="rr">maneuro chungbunhal ri eopjana</span><span class="zh">光靠这些怎么可能够嘛</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-part"><b class="kr">만</b><i>只、光是（助词）</i></div>
+      <div class="dcell c-part"><b class="kr">으로</b><i>用、靠（手段）</i></div>
+      <div class="dcell c-word"><b class="kr">충분하다</b><i>足够（充分）</i></div>
+      <div class="dcell c-tail"><b class="kr">-(으)ㄹ 리 없다</b><i>不可能…</i></div>
+      <div class="dcell c-tail"><b class="kr">-잖아</b><i>不是…嘛</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐⭐ 新语法 <b class="kr">-(으)ㄹ 리 없다</b> = "没有…的道理／不可能…"，比 -ㄹ 수 없다 更强的<b>推测性否定</b>：충분할 리 없잖아 = "怎么可能够嘛"。</li>
+      <li>리 = 理（道理），罕见汉字词直接当语法块记即可；同类：-(으)ㄹ 리가（口语常加 가）。</li>
+      <li>对比《364》"하루만 딱"的 만（只）——同一个助词，一个撒娇限定，一个不甘质问。</li>
+      <li>한 句里 -잖아 第三次复现，副歌的"明知故问"语气已经成了这首歌的口癖。</li>
+    </ul>
+    <p class="pron">🔊 发音：만으로 [만으로]；충분할 [충분할]；리 없잖아 [리업잖아]。</p>
+  </div></div></div>
+</div>
+
+
+<!-- SECTION: outro -->
+<div class="sec" id="sec-outro" data-sec="outro"><h2>🕰️ Outro</h2><span>逆流回那段时光（留白收束）</span></div>
+<div class="row" id="c33" data-sec="outro">
+  <div class="head">
+    <span class="kcol"><span class="idx">33</span><span class="krline kr">해 지는 풍경이라던가</span></span>
+    <span class="rr">hae jineun punggyeongiradeonga</span><span class="zh">落日风景之类的</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">해</b><i>太阳（固有词）</i></div>
+      <div class="dcell c-word"><b class="kr">해 지다</b><i>日落（太阳落下）</i></div>
+      <div class="dcell c-word"><b class="kr">풍경</b><i>风景（風景）</i></div>
+      <div class="dcell c-tail"><b class="kr">-라던가</b><i>…之类的（回忆列举）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 新语法 <b class="kr">-라던가</b> = -다고 하던가 的缩略，"还是…来着"，在回忆里模糊列举：夕阳、笑声……都想不起确切是哪个。</li>
+      <li>해 是固有词"太阳"（汉字"日"读 일，如 일몰＝日没＝해 지다，同义双语并存）。</li>
+      <li>汉字词：풍경 = 風景；-ㄴ 现在定语 지는（正在落的）。</li>
+    </ul>
+    <p class="pron">🔊 发音：해 지는 [해지는]；이라던가 [이拉던가]→[이라던가]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c34" data-sec="outro">
+  <div class="head">
+    <span class="kcol"><span class="idx">34</span><span class="krline kr">어렴풋이 들려오는</span></span>
+    <span class="rr">eoryeompusi deullyeoneun</span><span class="zh">隐约传来的</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">어렴풋이</b><i>隐约地、模模糊糊地（固有词）</i></div>
+      <div class="dcell c-word"><b class="kr">들려오다</b><i>（声音）飘来</i></div>
+      <div class="dcell c-tail"><b class="kr">-는</b><i>现在定语</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ 高频固有副词 <b class="kr">어렴풋이</b> 配 记忆/声音/身影，作文口语都好用；近义 朦朦胧胧：아련하다（아련한 기억）。</li>
+      <li>들리다 第三次出现（c23）：声音"自己飘过来"，回忆不请自来的写法一脉相承。</li>
+      <li>对应体 明明白白：선명하게（鲜明，鲜明）、또렷이（清晰地）。</li>
+    </ul>
+    <p class="pron">🔊 发音：어렴풋이 [어렴푸시]；들려오는 [들려오는]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c35" data-sec="outro">
+  <div class="head">
+    <span class="kcol"><span class="idx">35</span><span class="krline kr">천진한 웃음소리 같은 것들</span></span>
+    <span class="rr">cheonjinhan useumsori gateun geotdeul</span><span class="zh">天真笑声之类的种种</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">천진하다</b><i>天真（天真）</i></div>
+      <div class="dcell c-word"><b class="kr">웃음소리</b><i>笑声（웃음+소리）</i></div>
+      <div class="dcell c-tail"><b class="kr">-ㄴ 것들</b><i>…的那些东西</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>复合名词套路 <b class="kr">-소리</b>：笑声 웃음소리、歌声 노랫소리、音乐소리? 记住"声音内容名词 + 소리"即可。</li>
+      <li>웃음 = 웃다 + -음 名词化（《SMILEY》아픔·슬픔·외로움 同款 -ㅁ/-음 变形）。</li>
+      <li>천진 = 天真；与"무르익다／어른"（c30 大人）对照：全曲正是"天真→大人"的落差。</li>
+    </ul>
+    <p class="pron">🔊 发音：천진한 [천진한]；웃음소리 [우심소리]；것들 [걷뜰]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c36" data-sec="outro">
+  <div class="head">
+    <span class="kcol"><span class="idx">36</span><span class="krline kr">너와 내가 있는</span></span>
+    <span class="rr">neowa naega inneun</span><span class="zh">有你在的（那段时光）</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">있다</b><i>在、有</i></div>
+      <div class="dcell c-tail"><b class="kr">-는</b><i>现在定语</i></div>
+      <div class="dcell c-part"><b class="kr">가</b><i>主格助词</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">-는</b> 现在定语接 있다：있는 그 시간"存在着的时光"——回忆段里混进现在时，说明那段时光在心里"仍存在着"。</li>
+      <li>너와 나 第三次复现（c11），每次出现句法角色不同：这次升格为主语（가）。</li>
+    </ul>
+    <p class="pron">🔊 发音：있는 [이씀]（ㅅㅎ 双收音遇元音读 [쓰]，同 있다 [이씀다]）。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c37" data-sec="outro">
+  <div class="head">
+    <span class="kcol"><span class="idx">37</span><span class="krline kr">그 시간으로 거슬러 가</span></span>
+    <span class="rr">geu siganeuro geoseulleo ga</span><span class="zh">向那段时光逆流回溯</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">거슬러 가다</b><i>回溯、逆流而上</i></div>
+      <div class="dcell c-part"><b class="kr">으로</b><i>往、向（方向）</i></div>
+      <div class="dcell c-word"><b class="kr">시간</b><i>时间（時間）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">거슬러 가다</b> = 逆流回去（거슬러＝逆／不顺流），时间倒带专用；近义 표현 되돌아가다（回到）。</li>
+      <li>汉字词：시간 = 時間（《364》"집에 갈 시간인데"复现）。</li>
+      <li>句尾用 光复体 반말 가（而非 -아/어 完整收句），像说到一半真的"走"进去了，接下一句悬念。</li>
+    </ul>
+    <p class="pron">🔊 发音：시간으로 [시:가늘로/시간으로]；거슬러 [거슬러]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c38" data-sec="outro">
+  <div class="head">
+    <span class="kcol"><span class="idx">38</span><span class="krline kr">내가 하려 했던 말은</span></span>
+    <span class="rr">naega haryeo haetdeon mareun</span><span class="zh">我曾想要说的话是</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-tail"><b class="kr">-(으)려 하다</b><i>打算做…</i></div>
+      <div class="dcell c-tail"><b class="kr">-었- + -던</b><i>过去回忆定语</i></div>
+      <div class="dcell c-part"><b class="kr">말은</b><i>话＋主题助词</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">하려 했던</b> 两层套娃：하(다)+-려 하다（打算）→ 하려 하다 → 하려 <b>했던</b>（曾经打算的），"想做"嵌进"回忆"，与 c31 하고 싶었던 말 构成平行句。</li>
+      <li>词尾家族对照：-(으)려고 하다 / -(으)려 하다（书面缩略）/ -(으)ㄹ래（口语意愿，《SMILEY》多例）。</li>
+      <li>主题助词 은 把"那句话"悬在句尾等下文——而歌词偏不写出来，留白给听众。</li>
+    </ul>
+    <p class="pron">🔊 发音：하려 [하려]；했던 [هد떤/해떤]（했던 标准读 [해떤]）。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c39" data-sec="outro">
+  <div class="head">
+    <span class="kcol"><span class="idx">39</span><span class="krline kr">기나긴 침묵을 깨고</span></span>
+    <span class="rr">ginagin chimmugeul kkaego</span><span class="zh">打破漫长的沉默</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">기나긴</b><i>漫长的（길다 强调形）</i></div>
+      <div class="dcell c-word"><b class="kr">침묵</b><i>沉默（沈默）</i></div>
+      <div class="dcell c-word"><b class="kr">깨다</b><i>打破</i></div>
+      <div class="dcell c-tail"><b class="kr">-고</b><i>动作先后"…之后"</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li><b class="kr">기나길다</b> = 길다 的文学强调形（기나긴 定语），"长得望不到头"；比 그냥 긴 有画面得多。</li>
+      <li>汉字词：침묵 = 沈默；搭配 打破沉默 침묵을 깨다、打破记录 기록을 깨다、打破鸡蛋 계란을 깨다——깨다 全是"由完整到破开"。</li>
+      <li>침묵 的 ㅁ 收音：침묵을 [침무글]。</li>
+    </ul>
+    <p class="pron">🔊 发音：기나긴 [기나긴]；침묵을 [침무글]；깨고 [깨고]。</p>
+  </div></div></div>
+</div>
+
+<div class="row" id="c40" data-sec="outro">
+  <div class="head">
+    <span class="kcol"><span class="idx">40</span><span class="krline kr">너에게 전할 그 말은</span></span>
+    <span class="rr">neoege jeonhal geu mareun</span><span class="zh">要传达给你的那句话是——</span>
+    <span class="chev">›</span>
+    <button class="star-btn" type="button" aria-pressed="false" aria-label="收藏这句">★</button>
+  </div>
+  <div class="detail"><div class="detail-in"><div class="dbody">
+    <div class="dgrid">
+      <div class="dcell c-word"><b class="kr">전하다</b><i>传达（傳）</i></div>
+      <div class="dcell c-tail"><b class="kr">-ㄹ</b><i>未来／意志定语"要…的"</i></div>
+      <div class="dcell c-part"><b class="kr">에게</b><i>向…（与格）</i></div>
+    </div>
+    <h3>🔍 词汇与语法</h3>
+    <ul>
+      <li>⭐ <b class="kr">-ㄹ</b> 未来定语收束全卡：전<b>할</b> 그 말 = "将要传达的那句话"——与前文 했던（曾经想说的）形成"过去未说→未来要传达"的闭环。</li>
+      <li>汉字词：전할 = 傳＋-할；传达的对象用 에게（에게=向…）。</li>
+      <li>最后一行停在 "은" 主题助词上不收句：那句话到底是"미안해／고마워"还是"그건 사랑이었다고"，由听者自己填。全卡结束 🌙</li>
+    </ul>
+    <p class="pron">🔊 发音：너에게 [너에게]；전할 [전할]；말은 [마런]。</p>
+  </div></div></div>
+</div>
+
+
+</main>
+
+<footer style="max-width:900px;margin:36px auto 0;padding:16px 20px 40px;border-top:1px solid #e7dfd2;font-size:.76rem;color:#6e6a64;line-height:1.8">
+  <p>🌙 本页面仅作韩语学习用途；歌词版权归原作者及唱片公司所有。</p>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<!-- SECTION: script -->
+<script>
+(function(){
+  /* SECTION: egg wallpaper */
+  var wall=document.getElementById('wall');
+  var eggs=[
+    [5,8,26,.10,-10,'🌙'],[66,12,20,.08,12,'🍂'],[28,16,16,.07,-6,'🕰️'],[85,20,28,.09,10,'🌙'],
+    [12,33,22,.08,6,'💧'],[54,29,16,.07,-12,'🌫️'],[78,37,18,.08,4,'🌙'],[7,48,28,.09,-8,'🍂'],
+    [42,45,16,.07,14,'🕰️'],[63,51,24,.08,-10,'🌙'],[22,58,18,.07,12,'💧'],[89,55,16,.07,-4,'🌫️'],
+    [14,69,26,.09,10,'🍂'],[48,66,14,.06,-14,'🌙'],[74,73,22,.08,6,'🕰️'],[5,79,16,.07,-8,'💧'],
+    [33,84,24,.08,14,'🌙'],[61,88,18,.07,-6,'🍂'],[84,91,26,.09,8,'🌫️'],[18,93,14,.06,10,'🕰️'],
+    [45,95,22,.07,-10,'🌙'],[71,97,16,.06,12,'💧']
+  ];
+  eggs.forEach(function(e){
+    var s=document.createElement('span');
+    s.textContent=e[5];
+    s.style.left=e[0]+'%'; s.style.top=e[1]+'%';
+    s.style.fontSize=e[2]+'px'; s.style.opacity=e[3];
+    s.style.transform='rotate('+e[4]+'deg)';
+    wall.appendChild(s);
+  });
+
+  /* SECTION: storage */
+  var KEY='yena-itwaslove-stars-v1';
+  var rows=[].slice.call(document.querySelectorAll('.row'));
+  var secs=[].slice.call(document.querySelectorAll('.sec'));
+  var chk=document.getElementById('fstar');
+  var cnt=document.getElementById('cnt');
+  var empty=document.getElementById('emptystar');
+  var store={};
+  function load(){ try{ var v=localStorage.getItem(KEY); if(v){store=JSON.parse(v)||{};} }catch(e){ store={}; } }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch(e){} }
+
+  /* SECTION: toast */
+  var toast=document.getElementById('toast'),tt=null;
+  function say(msg){ toast.textContent=msg; toast.classList.add('show');
+    clearTimeout(tt); tt=setTimeout(function(){toast.classList.remove('show')},1400); }
+
+  /* SECTION: render state */
+  function paint(){
+    var n=0;
+    rows.forEach(function(r){
+      var on=store[r.id]==='1';
+      r.setAttribute('data-star',on?'1':'0');
+      var btn=r.querySelector('.star-btn');
+      if(btn){ btn.setAttribute('aria-pressed',on?'true':'false'); }
+      if(on){ n++; }
+    });
+    cnt.textContent='⭐ 已标 '+n+' / 共 '+rows.length+' 句';
+    applyFilter();
+  }
+  function applyFilter(){
+    var only=chk.checked;
+    document.body.classList.toggle('onlystar',only);
+    var vis=0;
+    rows.forEach(function(r){
+      var on=store[r.id]==='1';
+      r.classList.toggle('hide',only&&!on);
+      if(!(only&&!on)){ vis++; }
+    });
+    empty.classList.toggle('show',only&&vis===0);
+    secs.forEach(function(s){
+      var has=false;
+      rows.forEach(function(r){
+        var sec=null;
+        var p=r.previousElementSibling;
+        while(p){ if(p.classList&&p.classList.contains('sec')){sec=p;break;} p=p.previousElementSibling; }
+        if(sec===s&&!r.classList.contains('hide')){ has=true; }
+      });
+      s.classList.toggle('hidesec',only&&!has);
+    });
+  }
+
+  /* SECTION: interactions */
+  rows.forEach(function(row){
+    var head=row.querySelector('.head');
+    var btn=row.querySelector('.star-btn');
+    var rr=row.querySelector('.rr');
+    head.addEventListener('click',function(e){
+      if(e.target===btn||btn.contains(e.target)){ return; }
+      row.classList.toggle('open');
+    });
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var on=store[row.id]!=='1';
+      store[row.id]=on?'1':'0'; save();
+      btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+      paint();
+      say(on?'⭐ 已收藏这一句':'☆ 已取消收藏');
+    });
+    rr.addEventListener('click',function(e){
+      e.stopPropagation();
+      var t=rr.textContent;
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(function(){ say('📋 已复制：'+t); },
+          function(){ say('⚠️ 复制失败，可长按手动选择'); });
+      }else{ say('📋 '+t); }
+    });
+  });
+  chk.addEventListener('change',applyFilter);
+  document.getElementById('expandall').addEventListener('click',function(){
+    var anyClosed=rows.some(function(r){ return !r.classList.contains('open')&&!r.classList.contains('hide'); });
+    rows.forEach(function(r){ if(!r.classList.contains('hide')){ r.classList.toggle('open',anyClosed); } });
+  });
+
+  load(); paint();
+})();
+</script>
+</body>
+</html>

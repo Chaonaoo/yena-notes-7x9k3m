@@ -27,6 +27,7 @@ h1 .en{color:var(--coral)}
 [data-c=b]{--c:#4a7fa5}
 [data-c=c]{--c:#b08a2e}
 [data-c=d]{--c:#5c9e63}
+[data-c=e]{--c:#7a6aa8}
 footer{position:relative;z-index:1;max-width:760px;margin:30px auto 0;padding:16px 20px 40px;border-top:1px solid var(--line);font-size:.75rem;color:var(--sub)}
 </style>
 </head>
@@ -60,9 +61,16 @@ footer{position:relative;z-index:1;max-width:760px;margin:30px auto 0;padding:16
     <div class="d">《네모네모》2024.09.30 · ZICO 作词 · 拟声拟态词专场 · 核心语法：-어 대다 ／ -던데 对照 ／ -(으)ㄴ대도 让步</div>
   </a>
 
+  <a class="card" href="그건 사랑이었다고.html" data-c="e">
+    <span class="n">40 句</span>
+    <div class="t">🌙 <span class="kr">그건 사랑이었다고</span>｜It was love</div>
+    <div class="d">《네모네모》收录曲 2024.09.30 · 首支抒情慢歌 · 核心语法：-던／-았·었던 回忆体 ／ -아/어 버리다 ／ -(으)ㄹ 리 없다</div>
+  </a>
+
   <footer>
     <p>歌词版权归原作者及唱片公司所有，本站仅作个人韩语学习用途，未公开索引。</p>
-    <p>更新日志：2026-12-31 新增《SMILEY》《네모네모》。</p>
+    <p>更新日志：2027-01-01 新增《그건 사랑이었다고》。</p>
+    <p>2026-12-31 新增《SMILEY》《네모네모》。</p>
     <p>2026-11-19 新增《Catch Catch》。</p>
   </footer>
 </main>
@@ -70,9 +78,9 @@ footer{position:relative;z-index:1;max-width:760px;margin:30px auto 0;padding:16
 (function(){
   var wall=document.getElementById('wall');
   var items=[];
-  var glyphs=['🐣','🎯','🎤','😊','🔷'];
+  var glyphs=['🐣','🎯','🎤','😊','🔷','🌙'];
   for(var i=0;i<26;i++){
-    items.push([Math.round((i*17)%95),Math.round((i*29+7)%96),16+(i%3)*8,(i%2?0.07:0.09),(i*37)%40-20,glyphs[i%5]]);
+    items.push([Math.round((i*17)%95),Math.round((i*29+7)%96),16+(i%3)*8,(i%2?0.07:0.09),(i*37)%40-20,glyphs[i%6]]);
   }
   items.forEach(function(e){
     var s=document.createElement('span');
